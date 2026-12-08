@@ -933,7 +933,7 @@ function loginView(msg){
     <p class="small muted">Chỉ email đã được cấp quyền mới xem được dữ liệu.</p>
     <input id="le" type="email" placeholder="Email" autocomplete="username"><input id="lp" type="password" placeholder="Mật khẩu" autocomplete="current-password">
     <div class="err" id="lr">${esc(msg||"")}</div>
-    <div class="row"><button class="btn" id="li">Đăng nhập</button><button class="btn sec" id="lu">Tạo tài khoản lần đầu</button></div>
+    <div class="row"><button class="btn" id="li">Đăng nhập</button></div>
     ${CONFIG.SHOW_DEMO?`<hr style="border:none;border-top:1px solid var(--line);margin:14px 0"><button class="btn sec" id="ld" style="width:100%">Xem thử với dữ liệu mẫu</button>`:""}</div>`;
   const creds = () => ({email:$("le").value.trim(), password:$("lp").value});
   $("li").onclick = async ()=>{
@@ -941,11 +941,6 @@ function loginView(msg){
     const {error} = await S.sb.auth.signInWithPassword(creds());
     if (error) return $("lr").textContent = "Không đăng nhập được: " + error.message;
     afterLogin();
-  };
-  $("lu").onclick = async ()=>{
-    if (!S.sb) return loginView("Không tải được thư viện đăng nhập.");
-    const {error} = await S.sb.auth.signUp(creds());
-    $("lr").textContent = error ? error.message : "Đã tạo tài khoản. Mở email để xác nhận, rồi quay lại đăng nhập.";
   };
   if ($("ld")) $("ld").onclick = ()=>{
     S.demo = true; S.data = demoData();
