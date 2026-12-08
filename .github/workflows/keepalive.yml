@@ -1,0 +1,40 @@
+# Giữ dự án Supabase hoạt động: gọi hàm ping 2 ngày một lần.
+# Gói miễn phí của Supabase tạm dừng dự án sau 7 ngày không có hoạt động.
+name: Giu Supabase hoat dong
+
+on:
+  schedule:
+    - cron: "17 2 */2 * *"   # 02:17 UTC (10:17 giờ Trung Quốc), 2 ngày một lần
+  workflow_dispatch:          # cho phép bấm chạy tay trong tab Actions
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      # GitHub tự tắt lịch chạy nếu kho không có commit mới trong 60 ngày.
+      # Bước này thêm một commit rỗng khi commit gần nhất đã quá 45 ngày.
+      - uses: actions/checkout@v4
+      - name: Giu lich chay khong bi GitHub tat
+        run: |
+          last=$(git log -1 --format=%ct); now=$(date +%s)
+          if [ $(( (now - last) / 86400 )) -ge 45 ]; then
+            git config user.name "keepalive-bot"; git config user.email "actions@users.noreply.github.com"
+            git commit --allow-empty -m "Giu lich chay hoat dong" && git push
+          fi
+      - name: Goi ham ping
+        env:
+          SB_URL: https://udeerfwfecawdbhiqgwr.supabase.co
+          SB_KEY: sb_publishable_7sl3rIPfjDEGbeg7qamW-Q_W9hfU81F   # khóa công khai, đã có sẵn trong trang khảo sát
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o out.txt -w "%{http_code}" -X POST "$SB_URL/rest/v1/rpc/ping" \
+              -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" -H "Content-Type: application/json" -d '{}')
+            cat out.txt; echo " -> HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 60
+          done
+          echo "Ping that bai 3 lan. Kiem tra du an Supabase co dang bi tam dung khong."
+          exit 1

@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khảo sát người cứu hộ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f2ea; --card:#fffdf9; --ink:#23302e; --muted:#6b7672; --line:#e4ddd0;
+  --accent:#2f6f68; --accent-soft:#e3efec; --warn:#9a5b1e; --warn-soft:#fbeedd; --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:18px;line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:16px 18px 140px;min-height:100vh}
+.top{position:sticky;top:0;background:var(--bg);padding:10px 0 12px;z-index:5}
+.toprow{display:flex;align-items:center;gap:8px;min-height:40px}
+.back{border:none;background:transparent;color:var(--muted);font:inherit;font-size:16px;padding:8px 4px;cursor:pointer;white-space:nowrap}
+.back.hide{visibility:hidden}
+.section{flex:1;text-align:center;font-size:14px;color:var(--muted);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved{font-size:12px;color:var(--muted);white-space:nowrap}
+.lang{border:1px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:13px;font-weight:600;color:var(--accent);padding:4px 10px;cursor:pointer}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:6px;transition:width .35s ease}
+.banner{background:var(--warn-soft);color:var(--warn);font-size:14px;padding:8px 12px;border-radius:12px;margin:8px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;margin-top:14px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:24px;line-height:1.3;margin:0 0 12px}
+h2{font-size:20px;line-height:1.4;margin:0 0 14px;font-weight:600}
+.stem{font-size:15px;color:var(--muted);margin:0 0 8px}
+.count{font-size:14px;color:var(--accent);font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px}
+.small{font-size:15px;color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 16px;font:inherit;font-size:17px;color:var(--ink);cursor:pointer;min-height:56px;transition:border-color .15s,background .15s}
+.opt:active{transform:scale(.99)}
+.opt .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:15px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .n{background:var(--accent);color:#fff}
+.opt .box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid #b9c3bf;display:grid;place-items:center;color:#fff;font-size:15px}
+.opt.sel .box{background:var(--accent);border-color:var(--accent)}
+.opt.fake{cursor:default;opacity:.75}
+input[type=text],input[type=number],textarea,select{width:100%;font:inherit;font-size:17px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+textarea{min-height:140px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.actions{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:26px 18px calc(16px + env(safe-area-inset-bottom))}
+.actions .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.btn{border:none;background:var(--accent);color:#fff;font:inherit;font-weight:600;font-size:17px;border-radius:14px;padding:15px 18px;cursor:pointer;min-height:54px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--muted);font-weight:500;font-size:15px;min-height:40px;padding:8px}
+.note{background:var(--accent-soft);border-radius:14px;padding:14px 16px;font-size:16px;margin:12px 0}
+.ph{border:1.5px dashed #c9b994;background:#fffaf0;border-radius:14px;padding:14px 16px;font-size:15px;color:var(--warn);margin-bottom:14px}
+.quote{border-left:4px solid var(--accent);padding:6px 0 6px 14px;margin:10px 0 14px;font-style:italic;white-space:pre-wrap}
+.err{color:#a23b2a;font-size:15px;margin-top:8px;min-height:1em}
+.center{text-align:center}
+.big-emoji{font-size:44px;margin-bottom:6px}
+ul.clean{padding-left:20px;margin:0 0 12px}
+ul.clean li{margin-bottom:6px}
+details{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0 14px;background:#fff}
+details summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:16px}
+details .body{font-size:15px;margin-top:10px}
+details .body p{margin-bottom:8px}
+.muted-sep{border:none;border-top:1px solid var(--line);margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top" id="top" hidden>
+    <div class="toprow">
+      <button class="back" id="backBtn"></button>
+      <div class="section" id="sectionName"></div>
+      <span class="saved" id="savedState"></span>
+      <button class="lang" id="langBtn">EN</button>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="banner" id="banner" hidden></div>
+  </div>
+  <main id="screen"></main>
+</div>
+<div class="actions" id="actions"><div class="in" id="actionsIn"></div></div>
+
+<script>
+/* =========================================================
+   CẤU HÌNH
+   Link:
+   Nghiên cứu 1 (IPA):          ?s=nc1              người tham gia nhập mã do bạn đưa
+   Nghiên cứu 2, điền thử:      ?s=nc2&g=dt         link chung, mã tạo tự động, điền 1 lần
+   Nghiên cứu 2, test-retest:   ?s=nc2              link chung, mã tạo tự động, hỏi Zalo để gửi link lần 2
+                                ?s=nc2&w=2&c=MÃ     link riêng lần 2 (sau 2 tuần), tạo ở trang quản lý
+   Nghiên cứu 3, lần 1:         ?s=nc3&d=D01        link chung của từng đội (D01 = mã đội ở trang quản lý),
+                                                    mã người tạo tự động, hỏi Zalo ngay sau đồng ý
+                                ?s=nc3&c=MÃ         hoặc link riêng tạo ở trang quản lý (đã có Zalo)
+   Nghiên cứu 3, lần 2 và 3:    ?s=nc3&w=2&c=MÃ     link riêng từng người, mã ẩn trong link
+   Thêm &lang=en để mở bản tiếng Anh; &test=1 để đánh dấu dữ liệu thử.
+   ========================================================= */
+const CONFIG = {
+  SUPABASE_URL: "https://udeerfwfecawdbhiqgwr.supabase.co",
+  SUPABASE_KEY: "sb_publishable_7sl3rIPfjDEGbeg7qamW-Q_W9hfU81F",
+  FORM_VERSION: "v0.9-2026-12-02",
+  SHOW_PREVIEW: false,          // tắt (false) trước khi công bố
+  SHOW_PLACEHOLDERS: true,     // màn giữ chỗ cho thang đo chưa có bản dịch
+  ZALO: "0332278927",
+  EMAIL: "hxnvn6688@email.swu.edu.cn",
+  IRB: "[mã IRB]",
+  ETHICS_CONTACT: "phòng 227, Khoa Tâm lý học, Đại học Tây Nam; +86 23 6825 3629",
+  SUPPORT: [
+    {vi:"Cấp cứu y tế: 115", en:"Medical emergency: 115"},
+    {vi:"Cứu nạn, cứu hộ: 112", en:"Search and rescue: 112"},
+    {vi:"Hỗ trợ tâm lý và khám chuyên khoa: nhắn em qua Zalo 0332278927, em sẽ kết nối anh/chị với bác sĩ chuyên khoa tâm thần hợp tác với nghiên cứu hoặc cơ sở y tế gần nơi anh/chị ở", en:"Psychological support and specialist care: message the researcher on Zalo 0332278927 to be connected with the study's collaborating psychiatrist or a nearby health facility"},
+    {vi:"Em không phải dịch vụ khẩn cấp và có thể không trả lời ngay; khi khẩn cấp xin anh/chị gọi 115", en:"The researcher is not an emergency service and may not reply immediately; in an emergency please call 115"}
+  ]
+};
+
+/* ---------- ngôn ngữ ---------- */
+const T = (vi, en) => ({vi, en});
+const STUDY_NAME = {
+  NC1:{vi:"Nghiên cứu 1: phỏng vấn IPA", en:"Study 1: IPA interviews"},
+  NC2:{vi:"Nghiên cứu 2: điền thử và test-retest", en:"Study 2: pilot and test-retest"},
+  NC3:{vi:"Nghiên cứu 3: khảo sát theo dõi 3 lần", en:"Study 3: three-wave survey"}
+};
+const WAVE_NAME = w => ({vi:`Đợt khảo sát lần ${w}`, en:`Survey wave ${w}`});
+function L(x){ return (x && typeof x === "object" && !Array.isArray(x) && "vi" in x) ? x[S.lang] : x; }
+const UI = {
+  back:T("‹ Quay lại","‹ Back"), next:T("Tiếp tục","Next"), skip:T("Bỏ qua câu này","Skip this question"),
+  skipOpt:T("Bỏ qua","Skip"), start:T("Bắt đầu","Start"), saving:T("Đang lưu…","Saving…"),
+  saved:T("Đã lưu ✓","Saved ✓"), saveErr:T("Chưa lưu được, đang thử lại","Not saved yet, retrying"),
+  preview:T("Bản xem thử: câu trả lời không được lưu.","Preview: answers are not saved."),
+  testCode:T("Mã thử nghiệm: dữ liệu được lưu và đánh dấu là thử.","Test code: data are saved and flagged as test."),
+  offline:T("Không kết nối được máy chủ, đang ở chế độ xem thử: câu trả lời không được lưu.","Cannot reach the server; preview mode, answers are not saved."),
+  agreeContinue:T("Tôi đã đọc thông tin trên và đồng ý tiếp tục.","I have read the information above and agree to continue."),
+  decline:T("Tôi không muốn tham gia nữa.","I do not wish to take part any more."),
+  yourCode:T("Mã của anh/chị","Your code"),
+  readFull:T("Đọc đầy đủ phiếu thông tin","Read the full information sheet"),
+  numErr:(a,b)=>T(`Xin nhập số từ ${a} đến ${b}.`,`Please enter a number from ${a} to ${b}.`),
+  month:T("Tháng","Month"), year:T("Năm","Year"),
+};
+
+/* =========================================================
+   NỘI DUNG BẢNG HỎI
+   ========================================================= */
+const PCL5 = {
+  stem:T("Trong tháng qua, quý vị bị phiền muộn nhiều như thế nào bởi:","In the past month, how much were you bothered by:"),
+  opts:[T("Không chút nào","Not at all"),T("Một chút","A little bit"),T("Tương đối","Moderately"),T("Nhiều một chút","Quite a bit"),T("Cực kỳ nhiều","Extremely")],
+  items:[
+   T("Những ký ức lặp đi lặp lại, đáng lo ngại, và không mong muốn về một trải nghiệm căng thẳng?","Repeated, disturbing, and unwanted memories of the stressful experience?"),
+   T("Những giấc mơ lặp đi lặp lại, đáng lo ngại về một trải nghiệm căng thẳng?","Repeated, disturbing dreams of the stressful experience?"),
+   T("Bỗng nhiên cảm thấy hay xử sự như thể trải nghiệm căng thẳng đó đang xảy ra một lần nữa (như thế quý vị đang thực sự trở lại đó để hồi tưởng lại nó)?","Suddenly feeling or acting as if the stressful experience were actually happening again (as if you were actually back there reliving it)?"),
+   T("Cảm thấy rất buồn bã khi thứ gì đó gợi quý vị nhớ về trải nghiệm căng thẳng đó?","Feeling very upset when something reminded you of the stressful experience?"),
+   T("Có phản ứng thể chất mạnh mẽ khi thứ gì đó gợi quý vị nhớ về trải nghiệm căng thẳng đó (ví dụ: tim đập mạnh, khó thở, đổ mồ hôi)?","Having strong physical reactions when something reminded you of the stressful experience (for example, heart pounding, trouble breathing, sweating)?"),
+   T("Tránh né các ký ức, suy nghĩ, hoặc cảm giác liên quan đến trải nghiệm căng thẳng đó?","Avoiding memories, thoughts, or feelings related to the stressful experience?"),
+   T("Tránh né các yếu tố gợi nhớ bên ngoài về trải nghiệm căng thẳng đó (ví dụ: con người, địa điểm, cuộc nói chuyện, hoạt động, đối tượng, hoặc tình huống)?","Avoiding external reminders of the stressful experience (for example, people, places, conversations, activities, objects, or situations)?"),
+   T("Không thể nhớ được những phần quan trọng của trải nghiệm căng thẳng đó?","Trouble remembering important parts of the stressful experience?"),
+   T("Có niềm tin tiêu cực mạnh mẽ về bản thân, người khác hoặc thế giới (ví dụ, có những suy nghĩ như: Tôi là người tồi tệ, có điều gì đó sai lầm nghiêm trọng với tôi, không ai có thể tin cậy được, thế giới là hoàn toàn nguy hiểm)?","Having strong negative beliefs about yourself, other people, or the world (for example, having thoughts such as: I am bad, there is something seriously wrong with me, no one can be trusted, the world is completely dangerous)?"),
+   T("Đổ lỗi cho bản thân hoặc người khác về trải nghiệm căng thẳng đó hoặc những gì xảy ra sau đó?","Blaming yourself or someone else for the stressful experience or what happened after it?"),
+   T("Có những cảm xúc tiêu cực mạnh mẽ như sợ hãi, rùng rợn, giận dữ, tội lỗi, hoặc xấu hổ?","Having strong negative feelings such as fear, horror, anger, guilt, or shame?"),
+   T("Mất hứng thú đối với các hoạt động quý vị vẫn thường ham thích?","Loss of interest in activities that you used to enjoy?"),
+   T("Cảm thấy xa cách hoặc cắt đứt khỏi người khác?","Feeling distant or cut off from other people?"),
+   T("Không thể trải nghiệm những cảm xúc tích cực (ví dụ: không thể cảm thấy hạnh phúc hoặc có các cảm xúc yêu thương đối với người thân của quý vị)?","Trouble experiencing positive feelings (for example, being unable to feel happiness or have loving feelings for people close to you)?"),
+   T("Có hành vi cáu kỉnh, các cơn bộc phát giận dữ, hoặc hành động hung hăng?","Irritable behavior, angry outbursts, or acting aggressively?"),
+   T("Thực hiện quá nhiều điều rủi ro hoặc làm những việc có thể gây nguy hại cho quý vị?","Taking too many risks or doing things that could cause you harm?"),
+   T("Trở nên “cực kỳ cảnh giác” hoặc canh chừng hoặc đề phòng?","Being “superalert” or watchful or on guard?"),
+   T("Cảm thấy hoảng hốt bồn chồn hoặc dễ bị giật mình?","Feeling jumpy or easily startled?"),
+   T("Gặp khó khăn trong việc tập trung?","Having difficulty concentrating?"),
+   T("Khó đi vào hoặc duy trì giấc ngủ?","Trouble falling or staying asleep?")
+  ]
+};
+const PHQ9 = {
+  stem:T("Trong 2 tuần qua, bạn thường xuyên bị làm phiền bởi:","Over the last 2 weeks, how often have you been bothered by:"),
+  opts:[T("Không ngày nào","Not at all"),T("Vài ngày","Several days"),T("Hơn một nửa số ngày (trên 7 ngày)","More than half the days"),T("Gần như ngày nào cũng vậy","Nearly every day")],
+  items:[
+   T("Ít quan tâm hoặc thích làm việc","Little interest or pleasure in doing things"),
+   T("Cảm thấy chán nản, chán nản hoặc tuyệt vọng","Feeling down, depressed, or hopeless"),
+   T("Khó ngủ hoặc ngủ quá nhiều","Trouble falling or staying asleep, or sleeping too much"),
+   T("Cảm thấy mệt mỏi hoặc ít năng lượng","Feeling tired or having little energy"),
+   T("Chán ăn hoặc ăn quá nhiều","Poor appetite or overeating"),
+   T("Cảm thấy tồi tệ về bản thân - hoặc bạn là một kẻ thất bại hoặc đã khiến bản thân hoặc gia đình bạn thất vọng","Feeling bad about yourself - or that you are a failure or have let yourself or your family down"),
+   T("Khó tập trung vào mọi thứ, chẳng hạn như đọc báo hoặc xem tivi","Trouble concentrating on things, such as reading the newspaper or watching television"),
+   T("Di chuyển hoặc nói chậm đến mức người khác có thể nhận thấy? Hoặc ngược lại - bồn chồn hoặc bồn chồn đến mức bạn đã di chuyển nhiều hơn bình thường","Moving or speaking so slowly that other people could have noticed? Or the opposite - being so fidgety or restless that you have been moving around a lot more than usual"),
+   T("Những suy nghĩ rằng bạn sẽ tốt hơn nếu chết hoặc làm tổn thương bản thân theo một cách nào đó","Thoughts that you would be better off dead or of hurting yourself in some way")
+  ],
+  q10:T("Nếu bạn kiểm tra bất kỳ vấn đề nào, những vấn đề này đã khiến bạn khó khăn như thế nào trong việc thực hiện công việc của mình, chăm sóc mọi thứ ở nhà hoặc hòa hợp với người khác?","If you checked off any problems, how difficult have these problems made it for you to do your work, take care of things at home, or get along with other people?"),
+  q10opts:[T("Không khó khăn","Not difficult at all"),T("Hơi khó","Somewhat difficult"),T("Rất khó","Very difficult"),T("Cực kỳ khó khăn","Extremely difficult")]
+};
+const LEC = {
+  items:[
+   T("Thiên tai (ví dụ: lũ lụt, bão, lốc xoáy, động đất)","Natural disaster (for example, flood, hurricane, tornado, earthquake)"),
+   T("Hỏa hoạn hoặc cháy nổ","Fire or explosion"),
+   T("Tai nạn giao thông (ví dụ: tai nạn ô tô, tai nạn tàu thuyền, tai nạn tàu hỏa, rơi máy bay)","Transportation accident (for example, car accident, boat accident, train wreck, plane crash)"),
+   T("Tai nạn nghiêm trọng ở nơi làm việc, ở nhà hoặc khi vui chơi giải trí","Serious accident at work, home, or during recreational activity"),
+   T("Tiếp xúc với chất độc hại (ví dụ: hóa chất nguy hiểm, phóng xạ)","Exposure to toxic substance (for example, dangerous chemicals, radiation)"),
+   T("Bị hành hung (ví dụ: bị tấn công, bị đánh, tát, đá, đánh đập)","Physical assault (for example, being attacked, hit, slapped, kicked, beaten up)"),
+   T("Bị tấn công bằng vũ khí (ví dụ: bị bắn, bị đâm, bị đe dọa bằng dao, súng, bom)","Assault with a weapon (for example, being shot, stabbed, threatened with a knife, gun, bomb)"),
+   T("Bị tấn công tình dục (bị hiếp dâm, bị toan hiếp dâm, bị ép thực hiện bất kỳ hành vi tình dục nào bằng vũ lực hoặc đe dọa gây hại)","Sexual assault (rape, attempted rape, made to perform any type of sexual act through force or threat of harm)"),
+   T("Trải nghiệm tình dục không mong muốn hoặc gây khó chịu khác","Other unwanted or uncomfortable sexual experience"),
+   T("Chiến đấu hoặc ở trong vùng chiến sự (khi là quân nhân hoặc dân thường)","Combat or exposure to a war-zone (in the military or as a civilian)"),
+   T("Bị giam giữ (ví dụ: bị bắt cóc, bị bắt đi, bị giữ làm con tin, làm tù binh)","Captivity (for example, being kidnapped, abducted, held hostage, prisoner of war)"),
+   T("Bệnh tật hoặc chấn thương đe dọa tính mạng","Life-threatening illness or injury"),
+   T("Đau khổ tột cùng của con người","Severe human suffering"),
+   T("Cái chết đột ngột do bạo lực (ví dụ: bị giết, tự sát)","Sudden violent death (for example, homicide, suicide)"),
+   T("Cái chết đột ngột do tai nạn","Sudden accidental death"),
+   T("Gây thương tích nghiêm trọng, tổn hại hoặc cái chết cho người khác","Serious injury, harm, or death you caused to someone else"),
+   T("Bất kỳ sự việc hoặc trải nghiệm rất căng thẳng nào khác","Any other very stressful event or experience")
+  ],
+  cols:[["A",T("Xảy ra với tôi","Happened to me")],["B",T("Tôi chứng kiến","Witnessed it")],["C",T("Tôi được biết","Learned about it")],
+        ["D",T("Do công việc","Part of my job")],["E",T("Không chắc","Not sure")],["F",T("Không liên quan","Doesn't apply")]]
+};
+// Nhãn cho thang 0–4 của câu neo (Phụ lục 4C chỉ cho hai đầu; nhãn giữa là đề xuất)
+const ANCHOR_SCALE = [T("Không hề","Not at all"),T("Một chút","A little"),T("Vừa phải","Moderately"),T("Khá nhiều","Quite a lot"),T("Rất nhiều","Very much")];
+
+/* Màn giữ chỗ cho thang đo chưa có bản dịch (không chép nội dung mục) */
+const PENDING = {
+  exposure:{name:T("Danh mục phơi nhiễm nghề nghiệp","Occupational exposure checklist"),
+    meta:T("Tự soạn, dựa trên CIHQ (Weiss và cs., 2010), bổ sung từ IPA. Đang xin phép tác giả CIHQ.","Researcher-developed, based on the CIHQ (Weiss et al., 2010) and supplemented from the IPA. Permission from the CIHQ authors is being requested."),
+    items:"12–15", opts:null},
+  ptci:{name:T("PTCI (Foa và cs., 1999)","PTCI (Foa et al., 1999)"),
+    meta:T("33 mục; nhận thức sau sang chấn. Chờ bản dịch tiếng Việt theo Beaton và cs. (2000).","33 items; posttraumatic cognitions. Vietnamese translation pending (Beaton et al., 2000 procedure)."),
+    items:"33", opts:[T("Hoàn toàn không đồng ý","Totally disagree"),T("Rất không đồng ý","Disagree very much"),T("Hơi không đồng ý","Disagree slightly"),T("Trung lập","Neutral"),T("Hơi đồng ý","Agree slightly"),T("Rất đồng ý","Agree very much"),T("Hoàn toàn đồng ý","Totally agree")], start:1},
+  erri:{name:T("ERRI (Cann và cs., 2011)","ERRI (Cann et al., 2011)"),
+    meta:T("20 mục; suy nghĩ lặp lại xâm nhập (10) và chủ động (10). Chờ bản dịch tiếng Việt.","20 items; intrusive (10) and deliberate (10) rumination. Vietnamese translation pending."),
+    items:"20", opts:[T("Không hề","Not at all"),T("Hiếm khi","Rarely"),T("Thỉnh thoảng","Sometimes"),T("Thường xuyên","Often")], start:0},
+  beaq:{name:T("BEAQ (Gámez và cs., 2014)","BEAQ (Gámez et al., 2014)"),
+    meta:T("15 mục; né tránh trải nghiệm. Chờ bản dịch và xác nhận điều khoản sử dụng.","15 items; experiential avoidance. Translation and terms of use pending."),
+    items:"15", opts:[T("Rất không đồng ý","Strongly disagree"),T("Khá không đồng ý","Moderately disagree"),T("Hơi không đồng ý","Slightly disagree"),T("Hơi đồng ý","Slightly agree"),T("Khá đồng ý","Moderately agree"),T("Rất đồng ý","Strongly agree")], start:1}
+};
+
+/* =========================================================
+   CÁC KHỐI MÀN HÌNH
+   ========================================================= */
+function anchorPhrase(A){
+  const one = S.wave === 1 ? A["anchor.q1"] === "one" : !!S.anchorT1;
+  if (S.wave === 1) return one ? T("lần làm nhiệm vụ anh/chị vừa mô tả","the mission you have just described") : T("công việc cứu hộ nói chung","your rescue work in general");
+  return one ? T("lần anh/chị đã viết ở lần khảo sát đầu","the mission you described in the first survey") : T("công việc cứu hộ nói chung","your rescue work in general");
+}
+
+/* Sàng lọc điều kiện NC2, NC3 (đơn đạo đức 3d, 3e; ma trận chọn mẫu 26/11/2026) */
+function inelig(A, study){
+  const r = [];
+  const age = Number(A["info.age"]), yrs = Number(A["info.years"]);
+  if (A["info.age"] !== undefined && A["info.age"] !== null && A["info.age"] !== "" && (age < 18 || age > 60)) r.push("age");
+  if (A["info.years"] !== undefined && A["info.years"] !== null && A["info.years"] !== "" && yrs < 0.5) r.push("months");
+  if (A["info.ptsd_tx"] === "yes") r.push("ptsd_tx");
+  if (A["info.med_change"] === "yes") r.push("med_change");
+  if (A["info.dx_self"] === "yes") r.push("dx");
+  if (A["info.prior"] === "yes") r.push("prior");
+  return r;
+}
+function screeningForm(study){
+  const sec = T("Một vài câu hỏi trước khi bắt đầu","A few questions before we start");
+  return [
+    {sec, kind:"q", type:"number", key:"info.age", prompt:T("Anh/chị bao nhiêu tuổi?","How old are you?"), unit:T("tuổi","years"), min:15, max:90},
+    {sec, kind:"q", type:"number", key:"info.years", prompt:T("Anh/chị đã tham gia đội cứu hộ được bao lâu?","How long have you been a member of a rescue team?"), unit:T("năm","years"), min:0, max:70, step:"0.5",
+      hint:T("Ghi số năm. Khoảng 6 tháng thì ghi 0,5.","Number of years. About 6 months = 0.5.")},
+    {sec, kind:"q", type:"choice", key:"info.treatment", prompt:T("Hiện anh/chị có đang điều trị tâm lý hoặc dùng thuốc liên quan đến tâm thần không?","Are you currently receiving psychological treatment or taking psychiatric medication?"), options:[["no",T("Không","No")],["yes",T("Có","Yes")]]},
+    {sec, kind:"q", type:"choice", key:"info.ptsd_tx", when:A=>A["info.treatment"]==="yes", prompt:T("Việc điều trị đó có phải cho những khó khăn sau một sự việc gây sang chấn (PTSD) không?","Is that treatment for difficulties after a traumatic event (PTSD)?"), options:[["no",T("Không","No")],["yes",T("Có","Yes")],["unsure",T("Không rõ","Not sure")]]},
+    {sec, kind:"q", type:"choice", key:"info.med_change", when:A=>A["info.treatment"]==="yes", prompt:T("Thuốc có thay đổi trong 4 tuần qua không?","Has your medication changed in the past 4 weeks?"), options:[["no",T("Không","No")],["yes",T("Có","Yes")],["na",T("Không dùng thuốc","Not taking medication")]]},
+    {sec, kind:"q", type:"choice", key:"info.dx_self", prompt:T("Anh/chị có từng được bác sĩ chẩn đoán một trong các vấn đề sau không: rối loạn loạn thần (ví dụ tâm thần phân liệt), nghiện rượu, nghiện ma túy?","Has a doctor ever diagnosed you with any of the following: a psychotic disorder (for example schizophrenia), alcohol dependence, drug dependence?"), options:[["no",T("Không","No")],["yes",T("Có","Yes")],["na",T("Không muốn trả lời","Prefer not to say")]]},
+    {sec, kind:"q", type:"choice", key:"info.prior",
+      prompt: study === "NC3"
+        ? T("Trước đây anh/chị đã từng tham gia phỏng vấn, điền thử, hoặc điền bảng hỏi 2 lần của nghiên cứu này chưa?","Have you previously taken part in an interview, a pilot, or the two-round questionnaire of this study?")
+        : T("Anh/chị đã từng tham gia phỏng vấn của nghiên cứu này (năm 2027) chưa?","Have you previously taken part in an interview for this study (in 2027)?"),
+      options:[["no",T("Chưa","No")],["yes",T("Đã từng","Yes")],["unsure",T("Không nhớ","Not sure")]]},
+    {sec:T("Cảm ơn","Thank you"), kind:"inel", when:A=>inelig(A, study).length>0}
+  ];
+}
+function infoForm(study){
+  const sec = T("Thông tin chung","About you");
+  const L_ = [
+    ...(study === "NC1" ? [{sec, kind:"q", type:"number", key:"info.age", prompt:T("Anh/chị bao nhiêu tuổi?","How old are you?"), unit:T("tuổi","years"), min:18, max:90}] : []),
+    {sec, kind:"q", type:"choice", key:"info.gender", prompt:T("Giới tính","Gender"), options:[["nam",T("Nam","Male")],["nu",T("Nữ","Female")],["khac",T("Khác","Other")],["na",T("Không muốn trả lời","Prefer not to say")]]},
+    {sec, kind:"q", type:"text", key:"info.occupation", prompt:T("Nghề nghiệp chính hiện nay của anh/chị là gì?","What is your main occupation at present?"), placeholder:T("Ví dụ: lái xe, buôn bán, công nhân...","For example: driver, trader, factory worker...")},
+    {sec, kind:"q", type:"choice", key:"info.family", prompt:T("Tình trạng gia đình","Family situation"), options:[["single",T("Độc thân","Single")],["married",T("Có gia đình, chưa có con","Married, no children")],["married_kids",T("Có gia đình, có con","Married, with children")],["other",T("Khác","Other")]]},
+    {sec, kind:"q", type:"multi", key:"info.force", prompt:T("Anh/chị đang tham gia lực lượng cứu hộ nào?","Which rescue force(s) are you part of?"), hint:T("Có thể chọn nhiều ý nếu anh/chị tham gia nhiều nơi. Không cần ghi tên đội.","You may choose more than one. Please do not write the team name."), options:[["volunteer",T("Đội cứu hộ tình nguyện\nĐội tự thành lập hoặc đội thiện nguyện, không lương cho việc cứu hộ (được hỗ trợ xăng xe, ăn uống vẫn tính là tình nguyện)","Volunteer rescue team\nSelf-organised or charity team, unpaid for rescue work (fuel or meal support still counts as volunteer)")],["state",T("Lực lượng vũ trang, có biên chế\nCảnh sát PCCC và cứu nạn cứu hộ, công an, quân đội, bộ đội biên phòng","Armed forces with official posts\nFire and rescue police, police, army, border guard")],["professional",T("Đội cứu hộ cứu nạn chuyên nghiệp, có lương hoặc hợp đồng\nĐội cứu hộ chuyên trách, cứu nạn hàng hải, cứu hộ viên bãi biển","Paid or contracted professional rescue team\nDedicated rescue team, maritime search and rescue, paid beach lifeguards")],["militia",T("Lực lượng địa phương\nDân quân tự vệ, công an xã, lực lượng được huy động khi có sự cố","Local force\nMilitia, commune police, forces mobilised in emergencies")],["other",T("Khác","Other")]]},
+    {sec, kind:"q", type:"text", key:"info.force_other", prompt:T("Lực lượng khác là gì?","What other force?"), hint:T("Không cần ghi tên đội.","Please do not write the team name."), when:A=>(A["info.force"]||[]).includes("other")},
+    {sec, kind:"q", type:"multi", key:"info.jobtype", prompt:T("Loại công việc chính của anh/chị","Your main type of work"), hint:T("Có thể chọn nhiều ý.","You may choose more than one."), options:[["drowning",T("Vớt người đuối nước","Recovering drowning victims")],["traffic",T("Cứu hộ giao thông","Road traffic rescue")],["disaster",T("Ứng phó thiên tai","Disaster response")],["other",T("Khác","Other")]]},
+    {sec, kind:"q", type:"text", key:"info.jobtype_other", prompt:T("Công việc khác là gì?","What other type of work?"), when:A=>(A["info.jobtype"]||[]).includes("other")},
+    ...(study === "NC1" ? [{sec, kind:"q", type:"number", key:"info.years", prompt:T("Anh/chị đã tham gia cứu hộ được bao nhiêu năm?","How many years have you done rescue work?"), unit:T("năm","years"), min:0, max:70, step:"0.5"}] : []),
+  ];
+  if (study === "NC1") {
+    L_.push(
+      {sec, kind:"q", type:"choice", key:"info.recoveries", prompt:T("Ước lượng, anh/chị đã tham gia vớt thi thể khoảng bao nhiêu lần?","Roughly how many times have you taken part in recovering a body?"), hint:T("Con số ước chừng là được.","An estimate is fine."), options:[["0",T("Chưa lần nào","Never")],["1-3",T("1 đến 3 lần","1 to 3 times")],["4-10",T("4 đến 10 lần","4 to 10 times")],["11-50",T("11 đến 50 lần","11 to 50 times")],["50+",T("Hơn 50 lần, nhiều không đếm xuể","More than 50 times, too many to count")]]},
+      {sec, kind:"q", type:"choice", key:"info.last_recovery", when:A=>A["info.recoveries"]!=="0", prompt:T("Lần gần nhất anh/chị tham gia vớt thi thể là khi nào?","When was the most recent time you took part in a body recovery?"), options:[["lt1w",T("Trong 1 tuần qua","Within the past week")],["1w-1m",T("Từ 1 tuần đến 1 tháng trước","1 week to 1 month ago")],["1-6m",T("Từ 1 đến 6 tháng trước","1 to 6 months ago")],["6-12m",T("Từ 6 tháng đến 1 năm trước","6 months to 1 year ago")],["gt1y",T("Hơn 1 năm trước","More than 1 year ago")]]},
+    );
+  }
+  return L_;
+}
+
+function pcl5(anchored){
+  const sec = T("Bảng hỏi PCL-5","PCL-5");
+  const out = [{sec, kind:"intro", title:T("Những khó khăn sau trải nghiệm căng thẳng","Problems after a stressful experience"),
+    body: A => {
+      let s = L(T(`<p>Dưới đây là một danh sách các vấn đề mà người ta đôi khi gặp phải sau một trải nghiệm rất căng thẳng.</p>`,
+                  `<p>Below is a list of problems that people sometimes have in response to a very stressful experience.</p>`));
+      if (anchored) s += `<div class="note">${L(T("Khi trả lời, xin anh/chị nghĩ về","When answering, please think about"))} <b>${L(anchorPhrase(A))}</b>.</div>`;
+      s += L(T(`<p>Với mỗi câu, xin anh/chị chọn mức độ phù hợp nhất với mình <b>trong tháng qua</b>.</p><p class="small">20 câu, khoảng 4–5 phút. Chạm vào một ô là tự chuyển sang câu tiếp.</p>`,
+               `<p>For each problem, please choose how much you have been bothered by it <b>in the past month</b>.</p><p class="small">20 questions, about 4–5 minutes. Tapping an answer moves to the next question.</p>`));
+      return s; }}];
+  PCL5.items.forEach((t,i)=>out.push({sec, kind:"q", type:"scale", key:"pcl5."+(i+1), count:T(`Câu ${i+1}/20`,`Item ${i+1}/20`),
+    stem:PCL5.stem, prompt:t, options:PCL5.opts.map((o,j)=>[j,o])}));
+  return out;
+}
+
+function phq9(){
+  const sec = T("Bảng hỏi PHQ-9","PHQ-9");
+  const out = [{sec, kind:"intro", title:T("Tâm trạng trong 2 tuần qua","Mood over the last 2 weeks"),
+    body:()=>L(T(`<p>Trong 2 tuần qua, anh/chị thường xuyên bị làm phiền bởi những vấn đề sau đây ở mức nào?</p><p class="small">9 câu, khoảng 2 phút.</p>`,
+                 `<p>Over the last 2 weeks, how often have you been bothered by any of the following problems?</p><p class="small">9 items, about 2 minutes.</p>`))}];
+  PHQ9.items.forEach((t,i)=>{
+    out.push({sec, kind:"q", type:"scale", key:"phq9."+(i+1), count:T(`Câu ${i+1}/9`,`Item ${i+1}/9`), stem:PHQ9.stem, prompt:t, hint:T("(trong 2 tuần gần đây)","(over the last 2 weeks)"), options:PHQ9.opts.map((o,j)=>[j,o])});
+    if (i === 8) out.push({sec:T("Thông tin hỗ trợ","Support"), kind:"safety", when:A=>typeof A["phq9.9"]==="number" && A["phq9.9"]>=1});
+  });
+  out.push({sec, kind:"q", type:"choice", key:"phq9.10", prompt:PHQ9.q10, options:PHQ9.q10opts.map((o,j)=>[j,o]),
+    when:A=>[1,2,3,4,5,6,7,8,9].some(i=>typeof A["phq9."+i]==="number" && A["phq9."+i]>0)});
+  return out;
+}
+
+function lec5(){
+  const sec = T("Bảng hỏi LEC-5","LEC-5");
+  const out = [{sec, kind:"intro", title:T("Những sự việc khó khăn","Difficult or stressful events"),
+    body:()=>L(T(`<p>Dưới đây là một số sự việc khó khăn hoặc căng thẳng mà con người đôi khi gặp phải. Với mỗi sự việc, xin anh/chị chọn một hoặc nhiều ô cho biết:</p>
+    <ul class="clean"><li><b>Xảy ra với tôi</b>: xảy ra với chính anh/chị</li><li><b>Tôi chứng kiến</b>: xảy ra với người khác</li><li><b>Tôi được biết</b>: xảy ra với người thân hoặc bạn thân</li><li><b>Do công việc</b>: tiếp xúc khi làm công việc của mình, như cứu hộ</li><li><b>Không chắc</b></li><li><b>Không liên quan</b></li></ul>
+    <p>Xin anh/chị nghĩ về cả cuộc đời mình, cả lúc còn nhỏ lẫn khi trưởng thành.</p><p class="small">Bản tiếng Việt là bản nháp, sẽ dịch ngược và đối chiếu.</p>`,
+    `<p>Listed below are a number of difficult or stressful things that sometimes happen to people. For each event, check one or more options to indicate that:</p>
+    <ul class="clean"><li><b>Happened to me</b>: it happened to you personally</li><li><b>Witnessed it</b>: you witnessed it happen to someone else</li><li><b>Learned about it</b>: you learned it happened to a close family member or close friend</li><li><b>Part of my job</b>: you were exposed to it as part of your job (for example, rescue worker, first responder)</li><li><b>Not sure</b></li><li><b>Doesn't apply</b></li></ul>
+    <p>Be sure to consider your entire life (growing up as well as adulthood) as you go through the list.</p>`))}];
+  LEC.items.forEach((t,i)=>out.push({sec, kind:"q", type:"lec", key:"lec5."+(i+1), count:T(`Sự việc ${i+1}/17`,`Event ${i+1}/17`), prompt:t, options:LEC.cols}));
+  return out;
+}
+
+function anchorT1(){
+  const sec = T("Lần làm nhiệm vụ đọng lại","The mission that stays with you");
+  const one = A=>A["anchor.q1"]==="one";
+  return [
+    {sec, kind:"q", type:"choice", key:"anchor.q1", randomize:true,
+      prompt:T("Người làm cứu hộ thường trải qua nhiều lần khó khăn. Có một lần nào đọng lại trong anh/chị nhiều nhất không?","Rescue workers often go through many difficult times. Is there one time that has stayed with you the most?"),
+      options:[["one",T("Có, một lần nổi bật hơn cả","Yes, one time stands out above the rest")],["mixed",T("Không có lần nào nổi bật riêng; nhiều lần hòa lẫn vào nhau","No single time stands out; many times blend together")]]},
+    {sec, kind:"q", type:"textarea", key:"anchor.description", when:one,
+      prompt:T("Xin anh/chị mô tả ngắn: chuyện gì đã xảy ra, và anh/chị làm nhiệm vụ gì?","Please describe briefly: what happened, and what was your task?"),
+      hint:T("Không ghi tên người, tên địa phương.","Please do not write names of people or places."), placeholder:T("Viết vài câu ngắn là đủ...","A few short sentences are enough...")},
+    {sec, kind:"q", type:"monthyear", key:"anchor.when", when:one, prompt:T("Lần đó xảy ra khi nào?","When did it happen?")},
+    {sec, kind:"intro", when:A=>A["anchor.q1"]==="mixed", title:T("Cảm ơn anh/chị","Thank you"),
+      body:()=>L(T(`<p>Vậy xin anh/chị trả lời các câu sau về <b>công việc cứu hộ nói chung</b>.</p>`,`<p>Then please answer the following questions about <b>your rescue work in general</b>.</p>`))},
+    {sec, kind:"q", type:"choice", key:"anchor.task", when:one, prompt:T("Trong lần đó, công việc của anh/chị là gì?","What was your work on that occasion?"),
+      options:[["rescue",T("Cứu người","Rescuing people")],["search",T("Tìm kiếm","Searching")],["recovery",T("Đưa thi thể về","Recovering a body")],["cleanup",T("Dọn dẹp hiện trường","Clearing the scene")],["other",T("Khác","Other")]]},
+    {sec, kind:"q", type:"choice", key:"anchor.outcome", when:one, prompt:T("Kết cục của lần đó là gì?","What was the outcome?"),
+      options:[["saved",T("Cứu được","The person was saved")],["not_saved",T("Không cứu được","The person could not be saved")],["body_only",T("Chỉ đưa được thi thể về","Only the body could be recovered")],["other",T("Khác","Other")]]},
+    ...[["gruesome",T("Cảnh tượng ghê sợ đến mức nào?","How horrifying was the scene?")],
+        ["attach",T("Anh/chị thấy gắn bó tình cảm với người bị nạn đến mức nào?","How emotionally connected did you feel to the victim(s)?")],
+        ["threat",T("Tính mạng hoặc sự an toàn của chính anh/chị bị đe dọa đến mức nào?","How much was your own life or safety threatened?")]]
+      .map(([k,t],i)=>({sec, kind:"q", type:"scale", key:"anchor."+k, count:T(`Câu ${i+1}/3`,`Item ${i+1}/3`),
+        stem:A=> A["anchor.q1"]==="one" ? T("Trong lần đó, từ 0 (không hề) đến 4 (rất nhiều):","On that occasion, from 0 (not at all) to 4 (very much):") : T("Trong công việc cứu hộ nói chung, từ 0 (không hề) đến 4 (rất nhiều):","In your rescue work in general, from 0 (not at all) to 4 (very much):"),
+        prompt:t, options:ANCHOR_SCALE.map((o,j)=>[j,o])})),
+    {sec, kind:"q", type:"multi", key:"anchor.impact", exclusive:"none", when:one,
+      prompt:T("Trong lần đó, chính anh/chị hoặc gia đình anh/chị có bị ảnh hưởng trực tiếp không?","On that occasion, were you or your family directly affected?"), hint:T("Chọn tất cả ý đúng.","Choose all that apply."),
+      options:[["none",T("Không","No")],["self_injured",T("Bản thân bị thương","I was injured")],["family",T("Người thân bị thương, mất tích hoặc thiệt mạng","A family member was injured, missing or killed")],["property",T("Nhà cửa, tài sản của gia đình bị thiệt hại","Our home or property was damaged")]]}
+  ];
+}
+
+function anchorLater(){
+  const sec = T("Lần làm nhiệm vụ đọng lại","The mission that stays with you");
+  return [
+    {sec, kind:"q", type:"textarea", key:"anchor.renominate", noneOption:T("Không có lần nào nổi bật riêng","No single time stands out"),
+      prompt:T("Nghĩ về toàn bộ công việc cứu hộ anh/chị đã làm, lúc này lần nào còn đọng lại trong anh/chị nhiều nhất?","Thinking about all the rescue work you have done, which time stays with you the most right now?"),
+      hint:T("Mô tả ngắn. Không ghi tên người, tên địa phương.","Describe briefly. Please do not write names of people or places.")},
+    {sec, kind:"intro", title:T("Quay lại lần khảo sát đầu","Back to the first survey"),
+      body:()=> S.anchorT1
+        ? L(T(`<p>Cảm ơn anh/chị. Để các lần khảo sát cùng nói về một sự việc, dưới đây là đoạn chính anh/chị đã viết ở lần khảo sát đầu. Đoạn này chỉ hiện qua đường dẫn riêng gửi cho anh/chị.</p>`,
+              `<p>Thank you. So that all surveys refer to the same event, below is what you yourself wrote in the first survey. It is shown only through the personal link sent to you.</p>`))
+          + `<div class="quote">${esc(S.anchorT1)}</div>`
+          + L(T(`<p>Xin anh/chị trả lời các câu sau về <b>lần đó</b>, kể cả khi lúc này một lần khác đọng lại nhiều hơn.</p>`,`<p>Please answer the following questions about <b>that time</b>, even if another time stays with you more right now.</p>`))
+        : L(T(`<p>Cảm ơn anh/chị. Giống lần khảo sát đầu, xin anh/chị trả lời các câu sau về <b>công việc cứu hộ nói chung</b>.</p>`,`<p>Thank you. As in the first survey, please answer the following questions about <b>your rescue work in general</b>.</p>`))}
+  ];
+}
+
+function pending(key, secName){
+  return {sec:secName, kind:"pending", key, when:()=>CONFIG.SHOW_PLACEHOLDERS};
+}
+
+function contactPage(){
+  return {sec:T("Liên lạc","Contact"), kind:"contact", when:()=>!S.hasContact || S.contactJustSaved};
+}
+
+/* Danh sách màn hình theo nghiên cứu và đợt */
+function buildScreens(study, wave){
+  const L_ = [{sec:T("Bắt đầu","Start"), kind:"consent"}];
+  const secThink = T("Suy nghĩ sau sự việc","Thoughts after the event");
+  const secEvents = T("Những sự việc đã gặp","Events you have experienced");
+  const t1Battery = () => [
+    ...anchorT1(),
+    pending("exposure", secEvents),
+    ...lec5(),
+    pending("ptci", secThink),
+    {sec:secThink, kind:"q", type:"choice", key:"ptci.attribution",
+      prompt:T("Với những câu vừa rồi về thế giới, nếu anh/chị đồng ý, đó chủ yếu là vì:","For the statements about the world you have just answered, if you agreed, this is mainly because:"),
+      options:[["work",T("Công việc cứu hộ cho thấy điều đó đúng","Rescue work has shown me it is true")],["self",T("Bản thân tôi đã thay đổi cách nhìn","My own outlook has changed")],["both",T("Cả hai","Both")],["disagree",T("Tôi không đồng ý với các câu này","I do not agree with these statements")]]},
+    pending("erri", secThink),
+    pending("beaq", secThink),
+    ...pcl5(true), ...phq9(),
+    {sec:T("Câu hỏi cuối","Last question"), kind:"q", type:"textarea", key:"open.responsibility", optional:true,
+      prompt:A=> A["anchor.q1"]==="one"
+        ? T("Nghĩ về lần đó, nếu anh/chị thấy mình có phần trách nhiệm với những gì đã xảy ra, thì cụ thể là gì?","Thinking about that time, if you feel you had some responsibility for what happened, what exactly was it?")
+        : T("Nghĩ về công việc cứu hộ nói chung, nếu anh/chị thấy mình có phần trách nhiệm với những gì đã xảy ra, thì cụ thể là gì?","Thinking about your rescue work in general, if you feel you had some responsibility for what happened, what exactly was it?"),
+      hint:T("Anh/chị có thể để trống câu này.","You may leave this blank.")}
+  ];
+
+  if (study === "NC1") {
+    L_.push(...infoForm("NC1"), ...pcl5(false), ...phq9());
+  } else if (study === "NC2") {
+    if (wave === 1) L_.push(...screeningForm("NC2"));
+    if (wave === 1 && S.subgroup !== "dt") L_.push(contactPage());
+    if (wave === 1) L_.push(...infoForm("NC2"));
+    if (wave === 2) L_.push({sec:T("Trước khi bắt đầu","Before we start"), kind:"q", type:"choice", key:"retest.recovery_2w",
+      prompt:T("Trong 2 tuần kể từ lần điền trước, anh/chị có tham gia vớt thi thể lần nào không?","In the 2 weeks since your previous round, did you take part in any body recovery?"),
+      options:[["no",T("Không","No")],["yes",T("Có","Yes")]]});
+    L_.push(...t1Battery());
+  } else if (wave === 1) {
+    L_.push(...screeningForm("NC3"), contactPage(), ...infoForm("NC3"), ...t1Battery());
+  } else {
+    L_.push(...anchorLater(),
+      {...pending("exposure", secEvents), note:T("Đợt này hỏi về 2 tháng qua.","This wave asks about the past 2 months.")},
+      pending("ptci", secThink), pending("erri", secThink));
+    if (wave === 2) L_.push(pending("beaq", secThink));
+    L_.push(...pcl5(true), ...phq9());
+  }
+  L_.push({sec:T("Hoàn thành","Done"), kind:"end"});
+  return L_;
+}
+
+/* =========================================================
+   TRẠNG THÁI VÀ LƯU
+   ========================================================= */
+const S = { lang:"vi", route:null, code:null, study:null, wave:1, session:null, preview:false, isTest:false,
+  screens:[], idx:0, A:{}, queue:[], anchorT1:null, order:{}, done:false };
+
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+async function rpc(fn, body){
+  const r = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json", apikey:CONFIG.SUPABASE_KEY, Authorization:`Bearer ${CONFIG.SUPABASE_KEY}` },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function qKey(){ return `rq:${S.code}:${S.wave}`; }
+
+let flushTimer = null, flushing = false;
+function setAnswer(key, value){
+  if (value === undefined) delete S.A[key]; else S.A[key] = value;
+  const i = key.indexOf("."), instrument = key.slice(0,i), item = key.slice(i+1);
+  S.queue = S.queue.filter(q => !(q.instrument===instrument && q.item===item));
+  S.queue.push({instrument, item, value: value===undefined ? null : value});
+  if (!S.preview && !ARG.k) lsSet(qKey(), S.queue);
+  if (S.route === "open" && !ARG.k && S.openKey) lsSet(S.openKey, {code:S.code, t:Date.now()});
+  clearTimeout(flushTimer); flushTimer = setTimeout(flush, 600);
+}
+async function flush(){
+  if (S.preview) { S.queue = []; return; }
+  if (flushing || !S.queue.length) return;
+  flushing = true; savedState("saving");
+  const batch = S.queue.slice(0, 150);
+  try {
+    const r = await rpc("survey_save", {p_session:S.session, p_items:batch});
+    if (!r.ok) throw new Error(r.error);
+    S.queue = S.queue.filter(q => !batch.includes(q)); if (!ARG.k) lsSet(qKey(), S.queue);
+    savedState("ok");
+  } catch(e){ savedState("err"); setTimeout(flush, 4000); }
+  finally { flushing = false; if (S.queue.length) setTimeout(flush, 300); }
+}
+let lastSave = "";
+function savedState(s){
+  lastSave = s;
+  document.getElementById("savedState").textContent = S.preview ? "" : s==="saving" ? L(UI.saving) : s==="err" ? L(UI.saveErr) : s==="ok" ? L(UI.saved) : "";
+}
+
+/* =========================================================
+   HIỂN THỊ
+   ========================================================= */
+const $screen = document.getElementById("screen");
+const $actions = document.getElementById("actionsIn");
+const $ = id => document.getElementById(id);
+
+function visible(i){ const sc = S.screens[i]; return !sc.when || sc.when(S.A); }
+function nextIdx(from){ for (let i=from+1;i<S.screens.length;i++) if (visible(i)) return i; return S.screens.length-1; }
+function prevIdx(from){ for (let i=from-1;i>=0;i--) if (visible(i)) return i; return from; }
+function go(i){ S.idx = i; render(); window.scrollTo({top:0}); }
+function next(){ go(nextIdx(S.idx)); }
+$("backBtn").onclick = ()=>{ const p = prevIdx(S.idx); if (p !== S.idx) go(p); };
+$("langBtn").onclick = ()=>{ S.lang = S.lang==="vi" ? "en" : "vi"; document.documentElement.lang = S.lang; S.screens.length ? render() : landing(); };
+
+function setActions(html){ $actions.innerHTML = html; $("actions").hidden = !html; }
+function banner(msg){ const b=$("banner"); b.hidden = !msg; b.textContent = msg ? L(msg) : ""; }
+
+function render(){
+  const sc = S.screens[S.idx];
+  $("top").hidden = false;
+  $("langBtn").textContent = S.lang==="vi" ? "EN" : "VI";
+  $("backBtn").textContent = L(UI.back);
+  $("sectionName").textContent = L(sc.sec) || "";
+  $("backBtn").classList.toggle("hide", S.idx === 0 || sc.kind === "end" || sc.kind === "inel" || S.done);
+  savedState(lastSave);
+  banner(S.preview ? (S.bannerMsg || UI.preview) : (S.isTest ? UI.testCode : null));
+  const vis = S.screens.map((_,i)=>i).filter(visible);
+  $("barFill").style.width = Math.round(100*vis.indexOf(S.idx)/(vis.length-1))+"%";
+  ({consent:renderConsent, intro:renderIntro, q:renderQ, pending:renderPending, safety:renderSafety, contact:renderContact, end:renderEnd, inel:renderInel})[sc.kind](sc);
+  if (sc.kind === "end" && !S.done) { S.done = true; finish("completed"); }
+  if (sc.kind === "inel" && !S.done) { S.done = true; finish("ineligible"); }
+}
+
+function simpleNext(label){
+  setActions(`<button class="btn" id="nx">${L(label||UI.next)}</button>`);
+  $("nx").onclick = next;
+}
+
+function renderIntro(sc){
+  $screen.innerHTML = `<div class="card"><h1>${esc(L(sc.title))}</h1>${sc.body(S.A)}</div>`;
+  simpleNext();
+}
+
+function renderPending(sc){
+  const P = PENDING[sc.key];
+  let h = `<div class="card"><div class="ph">${L(T("Màn giữ chỗ trong bản nháp: thang đo này sẽ được thêm khi có bản đã duyệt.","Draft placeholder: this measure will be added once the approved version is available."))}</div>
+    <h2>${esc(L(P.name))}</h2><p>${esc(L(P.meta))}</p>`;
+  if (sc.note) h += `<p class="small">${esc(L(sc.note))}</p>`;
+  if (P.opts) {
+    h += `<hr class="muted-sep"><p class="small">${L(T("Mỗi mục sẽ hiện như sau (thang trả lời của bản gốc; nhãn tiếng Việt là bản tạm):","Each item will appear like this (original response scale):"))}</p>
+      <div class="count">${L(T("Mục","Item"))} 1/${P.items}</div><h2>[${esc(L(P.name).split(" (")[0])} ${L(T("mục","item"))} 1]</h2>
+      <div class="opts">${P.opts.map((o,j)=>`<div class="opt fake"><span class="n">${j+P.start}</span><span>${esc(L(o))}</span></div>`).join("")}</div>`;
+  }
+  $screen.innerHTML = h + `</div>`;
+  simpleNext();
+}
+
+function supportList(){ return `<ul class="clean">${CONFIG.SUPPORT.map(s=>`<li>${esc(L(s))}</li>`).join("")}</ul>`; }
+
+function renderSafety(){
+  $screen.innerHTML = `<div class="card">` + L(T(
+    `<h1>Một chút thông tin dành cho anh/chị</h1>
+     <p>Cảm ơn anh/chị đã trả lời thật lòng. Công việc cứu hộ và cuộc sống đôi khi để lại trong mình nhiều điều nặng nề. Những lúc như vậy, anh/chị không phải một mình mang hết.</p>
+     <p>Nếu anh/chị muốn có người lắng nghe hoặc trò chuyện, anh/chị có thể liên hệ:</p>`,
+    `<h1>Some information for you</h1>
+     <p>Thank you for answering honestly. Rescue work and life can sometimes leave us carrying a lot. At times like this, you do not have to carry it all alone.</p>
+     <p>If you would like someone to listen or talk with, you can contact:</p>`)) +
+    supportList() +
+    L(T(`<div class="note">Nếu anh/chị thấy mình không an toàn ngay lúc này, xin gọi 115 hoặc đến cơ sở y tế gần nhất.</div>
+         <p class="small">Anh/chị có thể tiếp tục bảng hỏi hoặc dừng lại ở đây. Những câu đã trả lời đều được lưu.</p>`,
+        `<div class="note">If you do not feel safe right now, please call 115 or go to the nearest health facility.</div>
+         <p class="small">You can continue the questionnaire or stop here. Your answers so far have been saved.</p>`)) + `</div>`;
+  setActions(`<button class="btn" id="nx">${L(T("Tiếp tục bảng hỏi","Continue"))}</button><button class="btn ghost" id="stop">${L(T("Tôi muốn dừng ở đây","I would like to stop here"))}</button>`);
+  $("nx").onclick = next;
+  $("stop").onclick = ()=>{ S.done = true; finish("completed"); S.idx = S.screens.length-1; render(); };
+}
+
+function contactFooter(){
+  return L(T(`<p class="small"><b>Người thực hiện:</b> Huỳnh Ngọc Trâm Anh, học viên thạc sĩ Tâm lý học ứng dụng, Khoa Tâm lý học, Đại học Tây Nam (Trùng Khánh, Trung Quốc)<br><b>Zalo:</b> ${esc(CONFIG.ZALO)}<br><b>Email:</b> ${esc(CONFIG.EMAIL)}<br><b>Giáo viên hướng dẫn:</b> GS. Trương Trọng Minh (张仲明), zzm888@swu.edu.cn<br><b>Hội đồng Đạo đức:</b> ${esc(CONFIG.ETHICS_CONTACT)}<br>Nghiên cứu đã được Hội đồng Đạo đức Nghiên cứu trên người của Đại học Tây Nam phê duyệt (mã số ${esc(CONFIG.IRB)}).</p>`,
+    `<p class="small"><b>Researcher:</b> Huynh Ngoc Tram Anh, MSc student in Applied Psychology, Faculty of Psychology, Southwest University (Chongqing, China)<br><b>Zalo:</b> ${esc(CONFIG.ZALO)}<br><b>Email:</b> ${esc(CONFIG.EMAIL)}<br><b>Supervisor:</b> Prof. Zhang Zhongming, zzm888@swu.edu.cn<br><b>Ethics committee:</b> Room 227, Faculty of Psychology, Southwest University; +86 23 6825 3629<br>Approved by the Human Research Ethics Committee of Southwest University (approval no. ${esc(CONFIG.IRB)}).</p>`));
+}
+const CONF_COMMON = T(
+  `<p><b>Giữ kín và giới hạn.</b> Nghiên cứu này là nghiên cứu khoa học, không phải tư vấn hay trị liệu tâm lý. Tham gia là hoàn toàn tự nguyện; anh/chị có thể bỏ qua bất kỳ câu hỏi nào, tạm dừng hoặc rút lui bất cứ lúc nào, không cần giải thích và không bị ảnh hưởng gì. Thông tin được giữ kín: dùng mã số thay tên; tên người, tên đội, địa danh và ngày sự việc được xóa khỏi dữ liệu; đội trưởng, đơn vị hay bất kỳ ai khác không biết anh/chị có tham gia hay không và không xem được câu trả lời của anh/chị.</p><p><b>Giới hạn:</b> nếu em thấy anh/chị có nguy cơ tự làm hại bản thân nghiêm trọng, em sẽ trao đổi với anh/chị và liên hệ bác sĩ chuyên khoa tâm thần hợp tác với nghiên cứu để anh/chị được hỗ trợ kịp thời.</p>`,
+  `<p><b>Confidentiality and its limits.</b> This is scientific research, not counselling or therapy. Taking part is entirely voluntary; you may skip any question, pause or withdraw at any time without giving a reason and without any consequence. Your information is kept confidential: a code is used instead of your name; names of people, teams, places and event dates are removed from the data; team leaders, your unit or anyone else will not know whether you take part and cannot see your answers.</p><p><b>Limit:</b> if the researcher sees a serious risk that you may harm yourself, she will talk with you and contact the psychiatrist collaborating with the study so that you can get timely support.</p>`);
+
+function waveLabel(){ if (S.study==="NC2") return S.subgroup==="dt" ? T("Điền thử","Pilot") : T(`Test-retest, lần điền ${S.wave}`,`Test-retest, round ${S.wave}`); return WAVE_NAME(S.wave); }
+function studyTag(){ return `<p class="count" style="margin-bottom:10px">${esc(L(STUDY_NAME[S.study]))}${S.study==="NC1"?"":" · "+esc(L(waveLabel()))}</p>`; }
+function renderConsent(){
+  const st = S.study, w = S.wave;
+  setTimeout(()=>{ const c=$screen.querySelector(".card"); if (c && !c.querySelector(".count")) c.insertAdjacentHTML("afterbegin", studyTag()); },0);
+  // NC3 đợt 1 (link chung) và NC2: phiếu thông tin đầy đủ + ô đồng ý
+  if (st === "NC3" && w === 1) return consentWithBoxes(
+    T(`<p>Dạ em chào anh/chị ạ. Em cảm ơn anh/chị đã dành thời gian cho nghiên cứu <b>"Suy nghĩ và cảm xúc của người cứu hộ Việt Nam sau những nhiệm vụ khó khăn"</b>.</p>
+       <p>Anh/chị sẽ trả lời bảng hỏi 3 lần (lần 1 khoảng 35–45 phút, lần 2 và 3 khoảng 15 phút), cách nhau khoảng 2 tháng. Không có câu hỏi nào ghi tên. Anh/chị có thể bỏ qua câu hỏi hoặc dừng bất cứ lúc nào.</p>`,
+      `<p>Thank you for your interest in the study <b>"Thoughts and feelings of Vietnamese rescue workers after difficult missions"</b>.</p>
+       <p>You will answer a questionnaire 3 times (about 35–45 minutes the first time, about 15 minutes the second and third), about 2 months apart. No question asks for your name. You may skip questions or stop at any time.</p>`),
+    T(`<p><b>1. Mục đích:</b> tìm hiểu mối liên hệ giữa những sự việc người cứu hộ gặp khi làm nhiệm vụ, những suy nghĩ sau đó và sức khỏe tinh thần theo thời gian, để sau này có cách hỗ trợ phù hợp cho người cứu hộ.</p>
+       <p><b>2. Anh/chị sẽ làm gì:</b> trả lời bảng hỏi 3 lần (lần 1 khoảng 35–45 phút, lần 2 và 3 khoảng 15 phút), cách nhau khoảng 2 tháng. Cả 3 lần đều điền trực tuyến: lần 1 qua đường dẫn này; lần 2 và 3 qua đường dẫn riêng em gửi qua Zalo.</p>
+       <p><b>3. Bảng hỏi gồm:</b> những sự việc đã gặp khi làm nhiệm vụ; suy nghĩ, cảm xúc sau đó; giấc ngủ, tâm trạng; một số thông tin chung (tuổi, giới, số năm làm cứu hộ). Không có câu hỏi nào ghi tên.</p>
+       <p><b>4. Liên lạc:</b> ở trang tiếp theo, anh/chị để lại Zalo/số điện thoại để em gửi đường dẫn và nhắc lịch lần 2, 3. Số này được lưu riêng, không để chung với câu trả lời, và được xóa khi kết thúc đợt 3.</p>
+       <p><b>5. Rủi ro:</b> một số câu hỏi có thể gợi lại cảm xúc khó chịu. Anh/chị có thể bỏ qua câu đó. Cuối bảng hỏi có thông tin các nơi hỗ trợ tâm lý.</p>
+       <p><b>6. Cảm ơn:</b> nghiên cứu đóng góp một khoản vào quỹ hoạt động của đội; khoản này không phụ thuộc việc anh/chị có tham gia hay không. Anh/chị cũng có thể nhận bản tóm tắt kết quả chung.</p>
+       <p><b>7. Dữ liệu:</b> Câu trả lời trực tuyến được gắn với mã số (không ghi tên) và lưu trên máy chủ của dịch vụ Supabase đặt tại Singapore, tức là ngoài Việt Nam; chỉ em đăng nhập xem được. Một số câu hỏi về sức khỏe tinh thần (tâm trạng, giấc ngủ, phản ứng sau những sự việc khó khăn); theo pháp luật Việt Nam, đây là dữ liệu cá nhân nhạy cảm. Khi kết thúc thu thập, dữ liệu được tải về và xóa khỏi máy chủ.</p><p>Việc lưu và xử lý dữ liệu tuân thủ Luật Bảo vệ dữ liệu cá nhân của Việt Nam (Luật số 91/2025/QH15): em sẽ lập hồ sơ đánh giá tác động và nộp cho cơ quan bảo vệ dữ liệu cá nhân thuộc Bộ Công an theo đúng quy định.</p><p>Dữ liệu đã bỏ mọi thông tin nhận diện sẽ được công khai trên kho dữ liệu khoa học (OSF) để các nhà nghiên cứu khác kiểm tra; không ai có thể nhận ra anh/chị từ dữ liệu này.</p>
+       <p><b>8. Rút dữ liệu:</b> anh/chị có thể nhắn mã của mình (hiện ở cuối bảng hỏi lần 1) cho em để rút dữ liệu trước khi dữ liệu được khử nhận dạng và ghép giữa các đợt (trong vòng 30 ngày sau khi kết thúc đợt 3, dự kiến tháng 8/2028).</p>
+       <p><b>9. Mời tham gia nghiên cứu sau (không bắt buộc):</b> sau nghiên cứu này, em dự định làm một nghiên cứu tiếp theo về cách hỗ trợ tâm lý cho người cứu hộ, sẽ được Hội đồng Đạo đức xét duyệt riêng. Nếu anh/chị đồng ý, em giữ Zalo/số điện thoại của anh/chị trong một danh sách riêng (không kèm mã số hay câu trả lời) đến hết ngày 31/12/2030 và nhắn mời anh/chị một lần. Đồng ý được liên hệ không có nghĩa là đồng ý tham gia; anh/chị có thể nhắn để rút đồng ý này bất cứ lúc nào.</p>`,
+      `<p><b>1. Purpose:</b> to understand how the events rescue workers meet on duty, their thoughts afterwards and their mental health are related over time, so that suitable support for rescue workers can be developed.</p>
+       <p><b>2. What you will do:</b> answer a questionnaire 3 times (about 35–45 minutes the first time, about 15 minutes the second and third), about 2 months apart. All three are online: the first through this link, the second and third through a personal link sent on Zalo.</p>
+       <p><b>3. The questionnaire covers:</b> events met on duty; thoughts and feelings afterwards; sleep and mood; some general information (age, gender, years of rescue work). No question asks for your name.</p>
+       <p><b>4. Contact:</b> on the next page you leave your Zalo/phone number so that the researcher can send links and reminders for surveys 2 and 3. It is stored separately from your answers and deleted at the end of wave 3.</p>
+       <p><b>5. Risks:</b> some questions may bring back unpleasant feelings. You may skip them. Support information is given at the end.</p>
+       <p><b>6. Thanks:</b> the study makes a contribution to the team's activity fund, regardless of whether you take part. You may also receive a summary of the overall results.</p>
+       <p><b>7. Data:</b> Online answers are linked to a code (no name) and stored on a Supabase server in Singapore, that is, outside Vietnam; only the researcher can log in to see them. Some questions concern mental health (mood, sleep, reactions after difficult events); under Vietnamese law these are sensitive personal data. When data collection ends, the data are downloaded and deleted from the server.</p><p>Storage and processing comply with Vietnam's Personal Data Protection Law (No. 91/2025/QH15): the researcher will prepare impact assessment dossiers and submit them to the personal data protection authority under the Ministry of Public Security as required.</p><p>Data with all identifying information removed will be shared on a scientific repository (OSF) so that other researchers can check the findings; no one can identify you from these data.</p>
+       <p><b>8. Withdrawing data:</b> you can message your code (shown at the end of survey 1) to the researcher to withdraw your data before the data are de-identified and merged across waves (within 30 days after wave 3 ends, expected August 2028).</p>
+       <p><b>9. Invitation to a later study (optional):</b> after this study the researcher plans a follow-up study on psychological support for rescue workers, to be reviewed separately by the ethics committee. If you agree, your Zalo/phone number is kept in a separate list (without your code or answers) until 31 December 2030 and you will be invited once. Agreeing to be contacted is not agreeing to take part; you can withdraw this agreement at any time.</p>`),
+    [["consent.waves",T("Tôi đồng ý tham gia 3 lần khảo sát.","I agree to take part in the 3 surveys."),true],
+     ["consent.storage",T("Tôi đồng ý để câu trả lời bảng hỏi trực tuyến của tôi, gồm cả dữ liệu về sức khỏe tinh thần, được lưu trên máy chủ ngoài Việt Nam như mô tả ở mục 7.","I agree that my online answers, including mental health data, are stored on a server outside Vietnam as described in item 7."),true],
+     ["consent.opendata",T("Tôi đồng ý để dữ liệu đã ẩn danh của tôi được công khai cho mục đích khoa học.","I agree that my anonymised data may be shared for scientific purposes."),false],
+     ["consent.followup",T("Tôi đồng ý để em giữ Zalo/số điện thoại của tôi đến hết ngày 31/12/2030 và liên hệ mời tôi tham gia nghiên cứu tiếp theo về hỗ trợ tâm lý cho người cứu hộ (không bắt buộc).","I agree that the researcher keeps my Zalo/phone number until 31 December 2030 and invites me to a follow-up study on psychological support for rescue workers (optional)."),false]]);
+
+  if (st === "NC2" && w === 1) return consentWithBoxes(
+    T(`<p>Dạ em chào anh/chị ạ. Phần này nhằm kiểm tra xem các bảng hỏi đã dịch sang tiếng Việt có dễ hiểu và phù hợp với người làm cứu hộ không.</p>
+       ${S.subgroup==="dt"
+         ? `<p>Anh/chị điền bảng hỏi một lần (khoảng 35–45 phút) và cho em biết câu nào khó hiểu. Hệ thống tự tạo một mã số cho anh/chị, không cần ghi tên.</p>`
+         : `<p>Anh/chị điền cùng một bảng hỏi 2 lần, cách nhau 2 tuần (mỗi lần khoảng 35–45 phút). Hệ thống tự tạo một mã số để ghép hai lần điền, không cần ghi tên. Ở trang sau, anh/chị để lại Zalo để em gửi đường dẫn lần 2.</p>`}`,
+      `<p>This part checks whether the questionnaires translated into Vietnamese are clear and suitable for rescue workers.</p>
+       ${S.subgroup==="dt"
+         ? `<p>You will fill in the questionnaire once (about 35–45 minutes) and tell the researcher which questions are hard to understand. The system creates a code for you; no name is needed.</p>`
+         : `<p>You will fill in the same questionnaire twice, 2 weeks apart (about 35–45 minutes each time). The system creates a code to match the two rounds; no name is needed. On the next page you leave your Zalo so that the researcher can send the round 2 link.</p>`}`),
+    T(`<p><b>Rủi ro:</b> một số câu hỏi về sự việc khi làm nhiệm vụ có thể gợi lại cảm xúc khó chịu. Anh/chị có thể bỏ qua hoặc dừng; cuối bảng hỏi có thông tin các nơi hỗ trợ.</p><p><b>Dữ liệu:</b> bảng hỏi không ghi tên. Câu trả lời trực tuyến được gắn với mã số (không ghi tên) và lưu trên máy chủ của dịch vụ Supabase đặt tại Singapore, tức là ngoài Việt Nam; chỉ em đăng nhập xem được. Một số câu hỏi về sức khỏe tinh thần (tâm trạng, giấc ngủ, phản ứng sau những sự việc khó khăn); theo pháp luật Việt Nam, đây là dữ liệu cá nhân nhạy cảm. Khi kết thúc thu thập, dữ liệu được tải về và xóa khỏi máy chủ.</p><p>Việc lưu và xử lý dữ liệu tuân thủ Luật Bảo vệ dữ liệu cá nhân của Việt Nam (Luật số 91/2025/QH15): em sẽ lập hồ sơ đánh giá tác động và nộp cho cơ quan bảo vệ dữ liệu cá nhân thuộc Bộ Công an theo đúng quy định.</p>${S.subgroup==="dt"?"":`<p><b>Liên lạc:</b> số Zalo được lưu riêng, không để chung với câu trả lời, và được xóa sau khi ghép xong hai lần điền.</p>`}<p><b>Rút dữ liệu:</b> anh/chị nhắn mã của mình (hiện ở cuối bảng hỏi) cho em trước khi dữ liệu được ghép và phân tích.</p>`,
+      `<p><b>Risks:</b> some questions about events on duty may bring back unpleasant feelings. You may skip or stop; support information is given at the end.</p><p><b>Data:</b> no names are recorded. Online answers are linked to a code (no name) and stored on a Supabase server in Singapore, that is, outside Vietnam; only the researcher can log in to see them. Some questions concern mental health (mood, sleep, reactions after difficult events); under Vietnamese law these are sensitive personal data. When data collection ends, the data are downloaded and deleted from the server.</p><p>Storage and processing comply with Vietnam's Personal Data Protection Law (No. 91/2025/QH15): the researcher will prepare impact assessment dossiers and submit them to the personal data protection authority under the Ministry of Public Security as required.</p>${S.subgroup==="dt"?"":`<p><b>Contact:</b> your Zalo number is stored separately from your answers and deleted once the two rounds are matched.</p>`}<p><b>Withdrawal:</b> message your code (shown at the end) to the researcher before the data are merged and analysed.</p>`),
+    [["consent.pilot", S.subgroup==="dt" ? T("Tôi đã đọc phiếu thông tin và đồng ý tham gia phần điền thử.","I have read the information sheet and agree to take part in the pilot.") : T("Tôi đã đọc phiếu thông tin và đồng ý tham gia phần test-retest (điền 2 lần).","I have read the information sheet and agree to take part in the test-retest (two rounds)."),true],
+     ["consent.storage",T("Tôi đồng ý để câu trả lời bảng hỏi trực tuyến của tôi, gồm cả dữ liệu về sức khỏe tinh thần, được lưu trên máy chủ ngoài Việt Nam như mô tả ở trên.","I agree that my online answers, including mental health data, are stored on a server outside Vietnam as described above."),true]]);
+
+  // NC1 và các đợt sau: trang ngắn (Phụ lục 2E)
+  const intro = (st === "NC2" && w > 1)
+    ? T(`<p>Dạ em chào anh/chị, em cảm ơn anh/chị đã quay lại điền lần 2 ạ.</p><p>Nhắc lại ngắn gọn: anh/chị điền lại cùng bảng hỏi như lần trước (khoảng 35–45 phút); anh/chị có thể bỏ qua câu hỏi hoặc dừng bất cứ lúc nào; câu trả lời không ghi tên và được giữ kín.</p>`,
+        `<p>Hello, and thank you for coming back for round 2.</p><p>A brief reminder: you will fill in the same questionnaire as last time (about 35–45 minutes); you may skip questions or stop at any time; your answers are not linked to your name and are kept confidential.</p>`)
+    : (w > 1)
+    ? T(`<p>Dạ em chào anh/chị, em cảm ơn anh/chị đã quay lại với nghiên cứu ạ.</p><p>Nhắc lại ngắn gọn: bảng hỏi lần này mất khoảng 15 phút; anh/chị có thể bỏ qua câu hỏi hoặc dừng bất cứ lúc nào; câu trả lời không ghi tên và được giữ kín; dữ liệu đã ẩn danh có thể được công khai cho mục đích khoa học.</p>`,
+        `<p>Hello, and thank you for coming back to the study.</p><p>A brief reminder: this questionnaire takes about 15 minutes; you may skip questions or stop at any time; your answers are not linked to your name and are kept confidential; anonymised data may be shared for scientific purposes.</p>`)
+    : T(`<p>Dạ em chào anh/chị, em cảm ơn anh/chị đã trò chuyện cùng em.</p><p>Phần này gồm một phiếu thông tin cá nhân ngắn và hai bảng hỏi ngắn về cảm xúc, khoảng 10–15 phút. Các bảng này chỉ để mô tả chung và để em biết anh/chị có cần hỗ trợ thêm không.</p><p>Anh/chị có thể bỏ qua bất kỳ câu nào hoặc dừng bất cứ lúc nào. Câu trả lời được gắn với mã số, không ghi tên, và được lưu trên máy chủ đặt tại Singapore như anh/chị đã đồng ý trong phiếu đồng ý; các câu về cảm xúc là dữ liệu cá nhân nhạy cảm.</p>`,
+        `<p>Hello, and thank you for talking with me.</p><p>This part has a short personal information form and two short questionnaires about feelings, about 10–15 minutes. They are used only to describe the group and to know whether you may need further support.</p><p>You may skip any question or stop at any time. Your answers are linked to a code, not your name, and stored on a server in Singapore as you agreed in the consent form; the questions about feelings are sensitive personal data.</p>`);
+  const cur = S.A["consent.agree"];
+  $screen.innerHTML = `<div class="card">${L(intro)}${contactFooter()}
+    ${S.code && !S.code.startsWith("NC3") ? `<p class="small">${L(UI.yourCode)}: <b>${esc(S.code)}</b></p>` : ""}
+    <div class="opts">
+      <button class="opt ${cur==="yes"?"sel":""}" data-v="yes"><span class="box">✓</span><span>${L(UI.agreeContinue)}</span></button>
+      <button class="opt ${cur==="no"?"sel":""}" data-v="no"><span class="box">✓</span><span>${L(UI.decline)}</span></button>
+    </div></div>`;
+  $screen.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    setAnswer("consent.agree", b.dataset.v);
+    if (b.dataset.v === "yes") setAnswer("consent.time", new Date().toISOString());
+    renderConsent();
+  });
+  setActions(`<button class="btn" id="nx" ${cur?"":"disabled"}>${L(UI.start)}</button>`);
+  $("nx").onclick = ()=> S.A["consent.agree"] === "no" ? decline() : next();
+}
+
+function consentWithBoxes(intro, full, boxes){
+  const req = boxes.filter(b=>b[2]).map(b=>b[0]);
+  $screen.innerHTML = `<div class="card">${L(intro)}
+    <details><summary>${L(UI.readFull)}</summary><div class="body">${L(full)}${L(CONF_COMMON)}</div></details>
+    ${contactFooter()}
+    <div class="opts">${boxes.map(([k,label])=>`<button class="opt ${S.A[k]==="yes"?"sel":""}" data-k="${k}"><span class="box">✓</span><span>${L(label)}</span></button>`).join("")}</div>
+    </div>`;
+  $screen.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const k = b.dataset.k;
+    setAnswer(k, S.A[k]==="yes" ? "no" : "yes");
+    if (req.every(r=>S.A[r]==="yes")) { setAnswer("consent.agree","yes"); setAnswer("consent.time", new Date().toISOString()); }
+    else if (S.A["consent.agree"]) setAnswer("consent.agree", undefined);
+    const y = window.scrollY; consentWithBoxes(intro, full, boxes); window.scrollTo({top:y});
+  });
+  const ok = req.every(r=>S.A[r]==="yes");
+  setActions(`<button class="btn" id="nx" ${ok?"":"disabled"}>${L(UI.start)}</button><button class="btn ghost" id="dec">${L(UI.decline)}</button>`);
+  $("nx").onclick = next;
+  $("dec").onclick = decline;
+}
+
+function lbl(label){ const t = esc(L(label)); const i = t.indexOf("\n"); return i < 0 ? t : `<b style="font-weight:600">${t.slice(0,i)}</b><br><span class="small">${t.slice(i+1)}</span>`; }
+function promptText(x){ return L(typeof x === "function" ? x(S.A) : x); }
+
+function renderQ(sc){
+  const v = S.A[sc.key];
+  let h = `<div class="card">`;
+  if (sc.count) h += `<div class="count">${L(sc.count)}</div>`;
+  if (sc.stem) h += `<p class="stem">${esc(promptText(sc.stem))}</p>`;
+  h += `<h2>${esc(promptText(sc.prompt))}</h2>`;
+  if (sc.hint) h += `<p class="small">${esc(L(sc.hint))}</p>`;
+
+  let opts = sc.options;
+  if (sc.randomize && opts) {
+    if (!S.order[sc.key]) {
+      const saved = S.A[sc.key+"_order"];
+      S.order[sc.key] = Array.isArray(saved) ? saved : (Math.random()<.5 ? opts.map(o=>o[0]) : opts.map(o=>o[0]).reverse());
+      if (!Array.isArray(saved)) setAnswer(sc.key+"_order", S.order[sc.key]);
+    }
+    opts = S.order[sc.key].map(k=>opts.find(o=>o[0]===k));
+  }
+
+  const t = sc.type;
+  if (t === "choice" || t === "scale") {
+    h += `<div class="opts">` + opts.map(([val,label])=>
+      `<button class="opt ${v===val?"sel":""}" data-v='${JSON.stringify(val)}'>${t==="scale"?`<span class="n">${val}</span>`:`<span class="box">✓</span>`}<span>${lbl(label)}</span></button>`).join("") + `</div>`;
+  } else if (t === "multi" || t === "lec") {
+    const arr = Array.isArray(v) ? v : [];
+    h += `<div class="opts">` + opts.map(([val,label])=>
+      `<button class="opt ${arr.includes(val)?"sel":""}" data-v="${esc(val)}"><span class="box">✓</span><span>${lbl(label)}</span></button>`).join("") + `</div>`;
+  } else if (t === "number") {
+    h += `<div class="row" style="align-items:center"><input type="number" inputmode="decimal" id="in" min="${sc.min??""}" max="${sc.max??""}" step="${sc.step||1}" value="${typeof v==="number"?v:""}"><span style="flex:0 0 auto">${esc(L(sc.unit)||"")}</span></div><div class="err" id="er"></div>`;
+  } else if (t === "text") {
+    h += `<input type="text" id="in" value="${esc(typeof v==="string"&&v!=="__skipped__"?v:"")}" placeholder="${esc(L(sc.placeholder)||"")}">`;
+  } else if (t === "textarea") {
+    const none = v === "__none__";
+    h += `<textarea id="in" placeholder="${esc(L(sc.placeholder)||"")}" ${none?"disabled":""}>${none||v==="__skipped__"?"":esc(v??"")}</textarea>`;
+    if (sc.noneOption) h += `<div class="opts" style="margin-top:10px"><button class="opt ${none?"sel":""}" id="none"><span class="box">✓</span><span>${esc(L(sc.noneOption))}</span></button></div>`;
+  } else if (t === "monthyear") {
+    const [yy,mm] = (typeof v==="string" ? v : "").split("-");
+    const yNow = new Date().getFullYear();
+    h += `<div class="row"><select id="mm"><option value="">${L(UI.month)}</option>${Array.from({length:12},(_,i)=>{const m=String(i+1).padStart(2,"0");return `<option value="${m}" ${mm===m?"selected":""}>${L(UI.month)} ${i+1}</option>`;}).join("")}</select>
+      <select id="yy"><option value="">${L(UI.year)}</option>${Array.from({length:40},(_,i)=>yNow-i).map(y=>`<option ${yy==y?"selected":""}>${y}</option>`).join("")}</select></div>`;
+  }
+  $screen.innerHTML = h + `</div>`;
+
+  const auto = (t === "choice" || t === "scale");
+  $screen.querySelectorAll(".opt[data-v]").forEach(b=>b.onclick=()=>{
+    if (auto) {
+      setAnswer(sc.key, JSON.parse(b.dataset.v));
+      $screen.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel", x===b));
+      setTimeout(next, 260);
+    } else {
+      let arr = Array.isArray(S.A[sc.key]) ? [...S.A[sc.key]] : [];
+      const val = b.dataset.v, excl = t === "lec" ? "F" : sc.exclusive;
+      if (arr.includes(val)) arr = arr.filter(x=>x!==val);
+      else if (val === excl) arr = [val];
+      else { arr = arr.filter(x=>x!==excl); arr.push(val); }
+      setAnswer(sc.key, arr.length ? arr : undefined);
+      renderQ(sc);
+    }
+  });
+
+  const real = () => { const x = S.A[sc.key]; return x !== undefined && x !== "" && x !== "__skipped__" && !(Array.isArray(x) && !x.length); };
+  const inp = $("in");
+  if (inp) {
+    if (t === "number") inp.oninput = ()=>{
+      const n = inp.value === "" ? undefined : Number(inp.value);
+      const bad = n !== undefined && ((sc.min!=null && n<sc.min) || (sc.max!=null && n>sc.max));
+      $("er").textContent = bad ? L(UI.numErr(sc.min, sc.max)) : "";
+      setAnswer(sc.key, bad ? undefined : n); upd();
+    };
+    else inp.oninput = ()=>{ setAnswer(sc.key, inp.value.trim() ? inp.value : undefined); upd(); };
+  }
+  const none = $("none");
+  if (none) none.onclick = ()=>{ setAnswer(sc.key, S.A[sc.key]==="__none__" ? undefined : "__none__"); renderQ(sc); };
+  ["mm","yy"].forEach(id=>{ const el=$(id); if (el) el.onchange=()=>{
+    const m=$("mm").value, y=$("yy").value; setAnswer(sc.key, (m&&y) ? `${y}-${m}` : undefined); upd(); }; });
+
+  function upd(){
+    const b = $("nx"); if (!b) return;
+    if (sc.optional) { b.textContent = real() ? L(UI.next) : L(UI.skipOpt); b.disabled = false; }
+    else b.disabled = !real();
+  }
+  const skipBtn = sc.optional ? "" : `<button class="btn ghost" id="skip">${L(UI.skip)}</button>`;
+  if (auto) setActions(real() ? `<button class="btn" id="nx">${L(UI.next)}</button>` : skipBtn);
+  else setActions(`<button class="btn" id="nx">${L(UI.next)}</button>${skipBtn}`);
+  upd();
+  if ($("nx")) $("nx").onclick = next;
+  if ($("skip")) $("skip").onclick = ()=>{
+    const b = $("skip");
+    if (!b.dataset.armed) {
+      b.dataset.armed = "1";
+      b.textContent = L(T("Vâng, bỏ qua câu này","Yes, skip this question"));
+      b.insertAdjacentHTML("beforebegin", `<p class="small center" style="margin:0">${L(T("Câu trả lời của anh/chị giúp kết quả chính xác hơn, nhưng anh/chị hoàn toàn có thể bỏ qua.","Your answer makes the results more accurate, but you are completely free to skip it."))}</p>`);
+      return;
+    }
+    setAnswer(sc.key, "__skipped__"); next();
+  };
+}
+
+function renderContact(){
+  const v = S.contactDraft || "";
+  $screen.innerHTML = `<div class="card">` + L(T(
+    `<h1>Số Zalo của anh/chị</h1>${S.study==="NC2"
+      ? `<p>Em dùng số này để gửi đường dẫn điền lần 2 sau 2 tuần.</p><p class="small">Số được lưu riêng, không để chung với câu trả lời, chỉ em xem được, và được xóa sau khi ghép xong hai lần điền.</p>`
+      : `<p>Em dùng số này để gửi đường dẫn và nhắc lịch cho lần 2 và lần 3.</p><p class="small">Số được lưu riêng, không để chung với câu trả lời, chỉ em xem được, và được xóa khi kết thúc đợt 3.</p>`}`,
+    `<h1>Your Zalo number</h1>${S.study==="NC2"
+      ? `<p>The researcher uses it to send you the link for round 2 after 2 weeks.</p><p class="small">It is stored separately from your answers, seen only by the researcher, and deleted once the two rounds are matched.</p>`
+      : `<p>The researcher uses it to send you the links and reminders for surveys 2 and 3.</p><p class="small">It is stored separately from your answers, seen only by the researcher, and deleted at the end of wave 3.</p>`}`)) +
+    `<input type="text" id="ct" inputmode="tel" value="${esc(v)}" placeholder="${L(T("Zalo / số điện thoại","Zalo / phone number"))}"><div class="err" id="er"></div></div>`;
+  setActions(`<button class="btn" id="nx">${L(UI.next)}</button><button class="btn ghost" id="skip">${L(T("Tôi không muốn để lại số","I prefer not to leave a number"))}</button>`);
+  $("ct").oninput = e => { S.contactDraft = e.target.value; };
+  $("nx").onclick = async ()=>{
+    const c = ($("ct").value||"").trim();
+    if (c.replace(/\D/g,"").length < 8) { $("er").textContent = L(T("Xin kiểm tra lại số.","Please check the number.")); return; }
+    if (!S.preview) { try { await rpc("survey_contact", {p_session:S.session, p_contact:c}); } catch(e){} }
+    S.hasContact = true; S.contactJustSaved = true;
+    setAnswer("consent.contact_left", "yes"); next();
+  };
+  $("skip").onclick = ()=>{
+    const b = $("skip");
+    if (!b.dataset.armed) { b.dataset.armed="1"; b.textContent = L(T("Vâng, tôi vẫn không để lại","Continue without a number"));
+      b.insertAdjacentHTML("beforebegin", `<p class="small center" style="margin:0">${L(S.study==="NC2" ? T("Không có số, em sẽ không gửi được đường dẫn lần 2. Anh/chị giữ lại mã hiện ở cuối bảng hỏi để tự mở lần 2 sau 2 tuần.","Without a number the researcher cannot send the round 2 link. Keep the code shown at the end to open round 2 yourself after 2 weeks.") : T("Không có số, em sẽ không gửi được đường dẫn lần 2 và 3. Anh/chị có thể nhắn mã của mình cho em sau.","Without a number the researcher cannot send links for surveys 2 and 3. You can message your code later."))}</p>`); return; }
+    setAnswer("consent.contact_left", "no"); next();
+  };
+}
+
+function renderInel(){
+  $screen.innerHTML = `<div class="card">` + L(T(
+    `<h1>Em cảm ơn anh/chị</h1><p>Em cảm ơn anh/chị đã dành thời gian trả lời. Theo các câu vừa rồi, đợt khảo sát này chưa phù hợp với hoàn cảnh hiện tại của anh/chị, nên anh/chị không cần làm tiếp. Điều này không có nghĩa là có điều gì không ổn với anh/chị ạ.</p><p>Nếu anh/chị muốn trò chuyện với ai đó, các nơi dưới đây luôn sẵn sàng:</p>`,
+    `<h1>Thank you</h1><p>Thank you for your time. Based on your answers, this survey does not fit your current situation, so you do not need to continue. This does not mean anything is wrong with you.</p><p>If you would like to talk to someone, these services are available:</p>`)) +
+    supportList() + contactFooter() + `</div>`;
+  setActions("");
+}
+
+function renderEnd(){
+  $screen.innerHTML = `<div class="card center"><div class="big-emoji">🌿</div><h1>${L(T("Em cảm ơn anh/chị rất nhiều","Thank you very much"))}</h1></div><div class="card">` +
+    L(T(`<p>Dạ em cảm ơn anh/chị rất nhiều vì đã dành thời gian trả lời ạ. Những câu hỏi vừa rồi có thể gợi lại những chuyện không dễ chịu. Nếu anh/chị đang thấy nặng nề, xin anh/chị đừng ngại tìm sự hỗ trợ:</p>`,
+        `<p>Thank you very much for taking the time to answer. The questions may have brought back some difficult memories. If you are feeling weighed down, please do not hesitate to seek support:</p>`)) +
+    supportList() + L(T(`<p>Chúc anh/chị và gia đình luôn mạnh khỏe, bình an.</p>`,`<p>Wishing you and your family good health and peace.</p>`)) + `</div>` +
+    ((S.study === "NC3" || S.study === "NC2") && S.wave === 1 ? `<div class="card"><p class="small">${L(S.study==="NC2" && S.subgroup!=="dt"
+      ? T("Mã của anh/chị (giữ lại để điền lần 2 và nếu sau này muốn rút dữ liệu):","Your code (keep it for round 2 and in case you want to withdraw your data later):")
+      : T("Mã của anh/chị (giữ lại nếu sau này muốn rút dữ liệu):","Your code (keep it in case you want to withdraw your data later):"))}</p>
+      <div class="row" style="align-items:center"><b style="font-size:22px;letter-spacing:1px">${esc(S.code)}</b><button class="lang" id="cp" style="flex:0 0 auto">${L(T("Sao chép","Copy"))}</button></div></div>` : "");
+  setActions("");
+  if ($("cp")) $("cp").onclick = async ()=>{ try { await navigator.clipboard.writeText(S.code); $("cp").textContent = "✓"; } catch(e){} };
+}
+
+function decline(){
+  S.done = true;
+  $screen.innerHTML = `<div class="card">` + L(T(`<h1>Em cảm ơn anh/chị</h1><p>Em cảm ơn anh/chị rất nhiều vì đã giúp em trong thời gian qua. Chúc anh/chị và gia đình luôn mạnh khỏe, bình an ạ.</p>`,
+    `<h1>Thank you</h1><p>Thank you very much for your help. Wishing you and your family good health and peace.</p>`)) + supportList() + `</div>`;
+  setActions(""); $("backBtn").classList.add("hide");
+  finish("declined");
+}
+
+async function finish(status){
+  await flush();
+  if (S.route === "open") lsDel(S.openKey);
+  if (!S.preview) { try { await rpc("survey_finish", {p_session:S.session, p_status:status}); } catch(e){} }
+}
+
+/* =========================================================
+   KHỞI ĐỘNG
+   ========================================================= */
+const P = new URLSearchParams(location.search);
+const ARG = { s:(P.get("s")||"").toLowerCase(), c:P.get("c")||P.get("code"), w:Math.min(3,Math.max(1,Number(P.get("w")||1))), test:P.get("test")==="1",
+  d:(P.get("d")||"").toUpperCase().replace(/[^A-Z0-9]/g,""), g:(P.get("g")||"").toLowerCase()==="dt" ? "dt" : "rt", k:P.get("k")==="1" };
+S.lang = P.get("lang")==="en" ? "en" : "vi";
+
+function landing(msg){
+  $("top").hidden = true;
+  const st = ARG.s;
+  const ask = st === "nc2"
+    ? T("Xin anh/chị nhập mã hiện ở cuối bảng hỏi lần trước (ví dụ NC2-AB12CD).","Please enter the code shown at the end of your previous round (for example NC2-AB12CD).")
+    : T("Xin anh/chị nhập mã người nghiên cứu đã gửi cho anh/chị.","Please enter the code the researcher gave you.");
+  let h = `<div class="card"><div class="row" style="align-items:center;margin-bottom:6px"><h1 style="margin:0">${L(title)}</h1><button class="lang" id="lb" style="flex:0 0 auto">${S.lang==="vi"?"EN":"VI"}</button></div>
+    <p>${L(T("Suy nghĩ và cảm xúc của người cứu hộ Việt Nam sau những nhiệm vụ khó khăn.","Thoughts and feelings of Vietnamese rescue workers after difficult missions."))}</p>
+    <p class="small">${L(ask)}</p>
+    <input type="text" id="code" autocapitalize="characters" autocomplete="off" placeholder="${st==="nc2"?"NC2-AB12CD":"NC1-AB12CD"}">
+    <div class="err" id="er">${esc(L(msg)||"")}</div></div>`;
+  if (CONFIG.SHOW_PREVIEW) h += `<div class="card"><p class="small" style="margin:0 0 8px"><b>${L(T("Bản xem thử","Preview"))}</b> ${L(T("(không lưu dữ liệu):","(no data saved):"))}</p>
+    <div class="opts">
+      <button class="opt" data-demo="NC1:1"><span class="box">▸</span><span>${L(T("Nghiên cứu 1 (phỏng vấn IPA): phiếu thông tin, PCL-5, PHQ-9","Study 1 (IPA interviews): information form, PCL-5, PHQ-9"))}</span></button>
+      <button class="opt" data-demo="NC2:1:dt"><span class="box">▸</span><span>${L(T("Nghiên cứu 2: điền thử","Study 2: pilot"))}</span></button>
+      <button class="opt" data-demo="NC2:1:rt"><span class="box">▸</span><span>${L(T("Nghiên cứu 2: test-retest, lần điền 1","Study 2: test-retest, round 1"))}</span></button>
+      <button class="opt" data-demo="NC2:2:rt"><span class="box">▸</span><span>${L(T("Nghiên cứu 2: test-retest, lần điền 2","Study 2: test-retest, round 2"))}</span></button>
+      <button class="opt" data-demo="NC3:1"><span class="box">▸</span><span>${L(T("Nghiên cứu 3, đợt khảo sát lần 1","Study 3, survey wave 1"))}</span></button>
+      <button class="opt" data-demo="NC3:2"><span class="box">▸</span><span>${L(T("Nghiên cứu 3, đợt khảo sát lần 2","Study 3, survey wave 2"))}</span></button>
+      <button class="opt" data-demo="NC3:3"><span class="box">▸</span><span>${L(T("Nghiên cứu 3, đợt khảo sát lần 3","Study 3, survey wave 3"))}</span></button>
+    </div></div>`;
+  $screen.innerHTML = h;
+  $("lb").onclick = ()=>{ S.lang = S.lang==="vi"?"en":"vi"; landing(msg); };
+  setActions(`<button class="btn" id="go">${L(UI.start)}</button>`);
+  $("go").onclick = ()=>{
+    const c = $("code").value.trim();
+    if (!c) return landing(T("Xin nhập mã.","Please enter a code."));
+    beginCode(c, ARG.w);
+  };
+  $screen.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{ const [st,w,g]=b.dataset.demo.split(":"); startPreview(st, Number(w), null, g); });
+}
+
+function startPreview(study, wave, msg, sub){
+  Object.assign(S, {preview:true, hasContact:false, contactJustSaved:false, study, wave, subgroup: study==="NC2" ? (sub||ARG.g) : null, code: study+"-XEMTHU", A:{}, order:{}, done:false, queue:[], bannerMsg:msg||null});
+  S.anchorT1 = (wave > 1 && study === "NC3") ? L(T("[Đoạn mô tả người tham gia đã viết ở đợt 1 sẽ hiện ở đây]","[The description the participant wrote in wave 1 appears here]")) : null;
+  S.screens = buildScreens(study, wave); S.idx = 0; render();
+}
+
+const ERR = {
+  invalid_code:T("Mã chưa đúng. Anh/chị kiểm tra lại giúp em nhé.","The code is not correct. Please check it again."),
+  already_completed:T("Anh/chị đã hoàn thành đợt này rồi. Em cảm ơn anh/chị!","You have already completed this survey. Thank you!"),
+  invalid_wave:T("Đường dẫn chưa đúng đợt khảo sát.","This link points to the wrong survey wave."),
+  rate_limited:T("Có quá nhiều lần thử từ thiết bị hoặc mạng này. Anh/chị vui lòng thử lại sau khoảng 1 giờ, hoặc nhắn em qua Zalo.","Too many attempts from this device or network. Please try again in about an hour, or message the researcher on Zalo.")
+};
+
+function started(r){
+  S.session = r.session_id; S.study = r.study; S.wave = r.wave; S.isTest = r.is_test; S.code = r.code || S.code; S.subgroup = r.subgroup || null;
+  S.anchorT1 = (typeof r.anchor_t1 === "string") ? r.anchor_t1 : null;
+  S.A = {}; (r.responses||[]).forEach(x => { S.A[x.instrument+"."+x.item] = x.value; });
+  const q = lsGet(`rq:${S.code}:${S.wave}`);
+  if (Array.isArray(q)) { q.forEach(x=>{ S.A[x.instrument+"."+x.item]=x.value; }); S.queue = q; }
+  setAnswer("meta.lang", S.lang);
+  S.screens = buildScreens(S.study, S.wave);
+  if (S.wave === 1 && (S.study === "NC3" || (S.study === "NC2" && S.subgroup !== "dt"))) {
+    rpc("survey_has_contact", {p_session:S.session}).then(h=>{ S.hasContact = !!h; }).catch(()=>{});
+  }
+  let i = 0;
+  const inelIdx = S.screens.findIndex(sc=>sc.kind==="inel");
+  if (inelIdx >= 0 && inelig(S.A, S.study).length) { S.idx = inelIdx; return render(); }
+  if (S.A["consent.agree"] === "yes") {
+    i = S.screens.findIndex((sc,j)=> visible(j) && sc.kind==="q" && S.A[sc.key]===undefined);
+    if (i < 0) i = 0;
+  }
+  S.idx = i; render();
+}
+
+async function call(fn, body, fallbackStudy, wave){
+  try { return await rpc(fn, body); }
+  catch(e){ startPreview(fallbackStudy, wave, UI.offline); return null; }
+}
+
+async function beginCode(code, wave){
+  S.code = code.trim().toUpperCase();
+  const r = await call("survey_start", {p_code:S.code, p_wave:wave, p_version:CONFIG.FORM_VERSION, p_ua:null}, (S.code.match(/^NC[123]/)||["NC1"])[0], wave);
+  if (!r) return;
+  if (!r.ok) return ARG.c ? message(ERR[r.error] || ERR.invalid_code) : landing(ERR[r.error] || ERR.invalid_code);
+  started(r);
+}
+
+async function beginOpen(study){
+  const key = `open:${study.toLowerCase()}${study==="NC2"?":"+ARG.g:""}`;
+  S.openKey = key; S.route = "open";
+  let saved = lsGet(key);
+  /* Máy dùng chung (?k=1): không bao giờ mở lại bài của người trước.
+     Máy cá nhân: chỉ mở lại nếu lần thao tác cuối chưa quá 30 phút, và hỏi xác nhận. */
+  if (saved && (ARG.k || !saved.t || Date.now() - saved.t > 30*60*1000)) { lsDel(key); saved = null; }
+  if (saved && saved.code) {
+    const cont = await askResume(saved.t);
+    if (!cont) { lsDel(key); saved = null; }
+  }
+  if (saved && saved.code) {
+    S.code = saved.code;
+    try { const r = await rpc("survey_start", {p_code:saved.code, p_wave:1, p_version:CONFIG.FORM_VERSION, p_ua:null});
+          if (r.ok) return started(r); } catch(e){ return startPreview(study, 1, UI.offline); }
+    lsDel(key);
+  }
+  const r = await call("survey_start_open", {p_study:study, p_test:ARG.test, p_version:CONFIG.FORM_VERSION, p_ua:null, p_team:ARG.d||null, p_group:ARG.g}, study, 1);
+  if (!r) return;
+  if (!r.ok) return message(ERR[r.error] || ERR.invalid_wave);
+  if (!ARG.k) lsSet(key, {code:r.code, t:Date.now()});
+  started(r);
+}
+
+function askResume(t){
+  return new Promise(res=>{
+    const hhmm = new Date(t).toLocaleTimeString(S.lang==="en"?"en-GB":"vi-VN",{hour:"2-digit",minute:"2-digit"});
+    $("top").hidden = true;
+    $screen.innerHTML = `<div class="card"><h1>${L(T("Có bài đang làm dở trên máy này","There is an unfinished survey on this device"))}</h1><p>${L(T(`Bài được làm lần cuối lúc ${hhmm}. Nếu đó là anh/chị, chọn "Làm tiếp". Nếu anh/chị là người khác, chọn "Bắt đầu bài mới"; bài cũ vẫn được lưu an toàn và không hiện ra.`,`It was last used at ${hhmm}. If that was you, choose "Continue". If you are someone else, choose "Start a new survey"; the earlier answers stay saved and are not shown.`))}</p></div>`;
+    setActions(`<button class="btn" id="rsNew">${L(T("Bắt đầu bài mới","Start a new survey"))}</button><button class="btn ghost" id="rsGo">${L(T("Làm tiếp bài của tôi","Continue my survey"))}</button>`);
+    $("rsNew").onclick = ()=>{ $("top").hidden = false; res(false); };
+    $("rsGo").onclick = ()=>{ $("top").hidden = false; res(true); };
+  });
+}
+
+function message(msg){
+  $("top").hidden = true;
+  $screen.innerHTML = `<div class="card"><h1>${L(T("Khảo sát người cứu hộ","Rescue worker survey"))}</h1><p>${esc(L(msg))}</p><p class="small">${L(T("Nếu cần, anh/chị liên hệ em qua Zalo","If needed, please contact the researcher on Zalo"))} ${esc(CONFIG.ZALO)}.</p></div>`;
+  setActions("");
+}
+
+(function init(){
+  document.documentElement.lang = S.lang;
+  if (ARG.c) return beginCode(ARG.c, ARG.w);
+  if (ARG.s === "nc3") return ARG.w === 1 ? beginOpen("NC3") : message(T("Đợt này dùng đường dẫn riêng đã gửi cho anh/chị qua Zalo.","This wave uses the personal link sent to you on Zalo."));
+  if (ARG.s === "nc2" && ARG.w === 1) return beginOpen("NC2");
+  landing();
+})();
+</script>
+</body>
+</html>

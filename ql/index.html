@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý khảo sát người cứu hộ</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f6f2ea;--card:#fffdf9;--ink:#23302e;--muted:#6b7672;--line:#e4ddd0;--accent:#2f6f68;--accent-soft:#e3efec;
+  --amber:#9a5b1e;--amber-soft:#fbeedd;--red:#a23b2a;--red-soft:#f8e1dc;--gray-soft:#eceae4;--radius:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 60px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+header h1{font-size:19px;margin:0;flex:1;min-width:200px}
+select,input,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:90px}
+.btn{border:none;background:var(--accent);color:#fff;font:inherit;font-weight:600;border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn.sec{background:#fff;color:var(--accent);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:13px;font-weight:500}
+.btn.warn{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab .bd{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--red);color:#fff;font-size:12px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.banner{background:var(--amber-soft);color:var(--amber);padding:8px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.grid2{grid-template-columns:3fr 2fr}}
+.cal-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cal-head b{flex:1;text-align:center;font-size:16px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{font-size:12px;color:var(--muted);text-align:center;padding:2px 0}
+.day{min-height:78px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.day.out{opacity:.35}
+.day.today{border:2px solid var(--accent)}
+.day.sel{background:var(--accent-soft)}
+.day .n{font-size:12px;font-weight:600}
+.pill{font-size:11px;border-radius:6px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-contact{background:var(--amber-soft);color:var(--amber)}
+.p-due{background:var(--accent-soft);color:var(--accent)}
+.p-done{background:var(--gray-soft);color:#4b4a45}
+.p-late{background:var(--red-soft);color:var(--red)}
+@media(max-width:600px){.day{min-height:58px}.pill .t{display:none}}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0;font-size:12px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:none}
+.item .body{flex:1;min-width:0}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chk{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin-right:4px}
+.group{font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 2px;text-transform:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;border-top:none}
+.w{display:inline-block;font-size:12px;border-radius:6px;padding:2px 6px;margin:1px 2px 1px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.login{max-width:380px;margin:60px auto}
+.login input{width:100%;margin-bottom:8px}
+.err{color:var(--red);font-size:13px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.modalbg{background:rgba(0,0,0,.35);position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal{background:var(--card);border-radius:var(--radius);padding:16px;max-width:440px;width:100%;max-height:92vh;overflow:auto}
+code{background:var(--gray-soft);padding:1px 5px;border-radius:5px;font-size:13px;word-break:break-all}
+.bell{position:relative;background:none;border:1px solid var(--line);border-radius:10px;padding:4px 10px;cursor:pointer;font-size:15px}
+.bell .bd{position:absolute;top:-7px;right:-7px}
+.live{font-size:12px;color:var(--muted,#777);white-space:nowrap}
+.ev{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ev.new{font-weight:600}
+.ev .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none;background:#2e7d32}
+.ev .dot.alert{background:#c62828}.ev .dot.inel{background:#999}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* =========================================================
+   CẤU HÌNH
+   ========================================================= */
+const CONFIG = {
+  SUPABASE_URL: "https://udeerfwfecawdbhiqgwr.supabase.co",
+  SUPABASE_KEY: "sb_publishable_7sl3rIPfjDEGbeg7qamW-Q_W9hfU81F",
+  SURVEY_URL: "https://tramanh-psych.github.io/khaosat-cuuho/",   // đổi sau khi đưa trang làm bài lên mạng
+  SHOW_DEMO: false
+};
+const STUDY = {NC1:"Nghiên cứu 1 (phỏng vấn IPA)", NC2:"Nghiên cứu 2 (điền thử, test-retest)", NC3:"Nghiên cứu 3 (khảo sát 3 lần)"};
+const WAVES = {NC1:[1], NC2:[1,2], NC3:[1,2,3]};
+const waveName = w => `lần ${w}`;
+const DEFAULT_MSG = {   // nguyên văn Phụ lục 1, mục 7 (đã nộp hội đồng); chỉ dùng văn bản đã duyệt
+  link:"Dạ em chào anh/chị ạ, em là Trâm Anh, người làm nghiên cứu về người cứu hộ mà anh/chị đã giúp em khoảng 2 tháng trước. Em cảm ơn anh/chị rất nhiều vì lần trước ạ. Đợt {lan} đã mở, nếu anh/chị vẫn sẵn lòng, anh/chị có thể điền tại {link} trước ngày {dong}, mất khoảng 15 phút. Mã của anh/chị: {ma}.\nEm rất hiểu nếu anh/chị bận hoặc không muốn tham gia tiếp; anh/chị chỉ cần nhắn \"dừng\" là em sẽ không làm phiền nữa ạ. Em cảm ơn anh/chị nhiều, chúc anh/chị và gia đình luôn mạnh khỏe, bình an ạ.\nTrâm Anh, Đại học Tây Nam. Zalo: 0332278927",
+  after:"Dạ em chào anh/chị ạ, đợt {lan} của nghiên cứu sẽ đóng vào ngày {dong}. Nếu anh/chị vẫn muốn tham gia, đường dẫn ở đây ạ: {link}. Nếu anh/chị đã điền rồi hoặc không tiện tham gia, anh/chị cứ bỏ qua tin nhắn này nhé. Em cảm ơn anh/chị nhiều ạ!\nTrâm Anh, Đại học Tây Nam. Zalo: 0332278927",
+  before:"[Phụ lục 1 chưa có tin nhắn báo trước. Chỉ dùng nếu hội đồng đã duyệt.]",
+  invite:"[Tin mời lần 1 qua link riêng: chưa có trong Phụ lục 1. Cần bổ sung và được duyệt trước khi dùng.] {link}"
+};
+
+/* =========================================================
+   TRẠNG THÁI
+   ========================================================= */
+const S = { demo:false, sb:null, data:null, tab:"cal", month:null, selDay:null, study:"NC3", showTest:true, q:"" };
+const $ = id => document.getElementById(id);
+const app = $("app");
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800); }
+function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
+const surveyUrl = () => ls("adm:url") || CONFIG.SURVEY_URL;
+const msgTpl = k => (ls("adm:msg")||{})[k] || DEFAULT_MSG[k];
+
+/* ---------- ngày ---------- */
+const DAY = 864e5;
+function d0(x){ const d = new Date(x); d.setHours(0,0,0,0); return d; }
+function ymd(d){ d=new Date(d); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function add(d,n){ return new Date(d0(d).getTime()+n*DAY); }
+function fmt(d){ if(!d) return ""; d=new Date(d); return `${d.getDate()}/${d.getMonth()+1}`; }
+function fmtFull(d){ if(!d) return ""; d=new Date(d); return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`; }
+const TODAY = () => d0(new Date());
+
+/* =========================================================
+   LỊCH THEO TỪNG NGƯỜI
+   ========================================================= */
+function linkFor(p, w){
+  const base = surveyUrl();
+  const c = encodeURIComponent(p.code);
+  if (p.study === "NC1") return `${base}?s=nc1&c=${c}`;
+  if (p.study === "NC2") return `${base}?s=nc2&w=${w}&c=${c}`;
+  return `${base}?s=nc3&w=${w}&c=${c}`;
+}
+function bestSession(p, w){
+  const ss = (p.sessions||[]).filter(s=>s.wave===w);
+  return ss.find(s=>s.status==="completed") || ss.find(s=>s.status==="started") || ss.find(s=>s.status==="declined") || null;
+}
+/* Trả về các mốc của từng người: mỗi đợt có ngày đến hạn, đóng, các lần liên hệ */
+function wavesOf(p){
+  if (p.study === "NC2") return p.subgroup === "pvnt" ? [] : p.subgroup === "dt" ? [1] : [1,2];
+  return WAVES[p.study];
+}
+function plan(p){
+  const st = S.data.settings, out = [];
+  if (p.withdrawn_at) return out;
+  if (p.study === "NC1" && (p.subgroup === "cho" || elig1(p) === "Không đủ")) return out;
+  if ((p.sessions||[]).some(x=>x.status==="ineligible")) return out;
+  for (const w of wavesOf(p)) {
+    const s = bestSession(p, w);
+    const done = s && s.status === "completed" ? d0(s.completed_at) : null;
+    const declined = s && s.status === "declined";
+    const sent = (p.reminders||[]).filter(r=>r.wave===w).length;
+    let due = null, close = null, touches = [];
+    if (w === 1) {
+      if (!s && (p.contact || p.study !== "NC3")) { due = d0(p.created_at); touches = [{date:due, kind:"invite"}]; }
+    } else {
+      const prev = bestSession(p, w-1);
+      if (!prev || prev.status !== "completed") { out.push({w, state:"waiting"}); continue; }
+      const gap = p.study === "NC2" ? st.nc2_retest_days : st.interval_days;
+      due = add(prev.completed_at, gap); close = add(due, st.window_days);
+      if (p.study === "NC3") touches = [...st.remind_days].sort((a,b)=>b-a).map(o=>({date:add(due,-o), kind: o>0?"before":o===0?"link":"after", offset:o}));
+      else touches = [{date:due, kind:"link", offset:0}];
+    }
+    touches.forEach((t,i)=>{ t.logged = i < sent; });
+    const today = TODAY();
+    let state;
+    if (declined) state = "declined";
+    else if (done) state = "done";
+    else if (s && s.status === "started") state = close && today > close ? "late" : "partial";
+    else if (!due) state = "nocontact";
+    else if (close && today > close) state = "late";
+    else if (today >= due) state = "open";
+    else state = "upcoming";
+    out.push({w, due, close, done, touches, state, session:s});
+  }
+  return out;
+}
+const STATE = {
+  done:["Đã làm","p-done"], partial:["Đang làm dở","p-due"], open:["Đang mở","p-due"], upcoming:["Chưa đến hạn",""],
+  late:["Quá hạn","p-late"], waiting:["Chờ lần trước",""], nocontact:["Chưa có Zalo","p-late"], declined:["Từ chối","p-late"]
+};
+const TOUCH = {before:"Báo trước", link:"Nhắc lần 1 (mở đợt)", after:"Nhắc lần 2 (sắp đóng)", invite:"Gửi link lần 1"};
+
+function people(){
+  return (S.data.participants||[]).filter(p => (S.study==="ALL" || p.study===S.study) && (S.showTest || !p.is_test));
+}
+
+/* Gom sự kiện theo ngày cho lịch */
+function eventsByDay(){
+  const map = {};
+  const put = (d, type, obj) => { const k = ymd(d); (map[k] ||= {contact:[], due:[], done:[], close:[]})[type].push(obj); };
+  for (const p of people()) for (const x of plan(p)) {
+    if (x.done) put(x.done, "done", {p, x});
+    if (x.state === "done" || x.state === "declined") continue;
+    if (x.due && x.w > 1) put(x.due, "due", {p, x});
+    if (x.close) put(x.close, "close", {p, x});
+    (x.touches||[]).forEach(t=>{ if (!t.logged) put(t.date, "contact", {p, x, t}); });
+  }
+  return map;
+}
+
+/* Việc cần làm tự sinh */
+function autoTasks(){
+  const today = TODAY(), list = [];
+  for (const a of (S.data.alerts||[])) if (!a.handled_at) {
+    const p = S.data.participants.find(x=>x.code===a.code) || {code:a.code};
+    if (!S.showTest && p.is_test) continue;
+    list.push({prio:0, date:d0(a.created_at), kind:"alert", text:`Cảnh báo an toàn: ${a.code} (PHQ-9 câu 9 = ${a.detail?.value ?? "?"})`, p, a});
+  }
+  for (const p of people()) for (const x of plan(p)) {
+    if (x.state === "done" || x.state === "declined") continue;
+    const lastLog = Math.max(0, ...(p.reminders||[]).filter(r=>r.wave===x.w).map(r=>new Date(r.at).getTime()));
+    if (x.state === "late") { if (!(lastLog >= x.close.getTime())) list.push({prio:2, date:x.close, kind:"late", text:`Quá hạn ${waveName(x.w)}: ${p.code}. Quyết định nhắc thêm hay dừng`, p, x}); continue; }
+    const pending = (x.touches||[]).filter(t=>!t.logged && t.date <= add(today, 0));
+    if (pending.length) {
+      const t = pending[pending.length-1];
+      list.push({prio:1, date:t.date, kind:"touch", text:`${TOUCH[t.kind]} ${waveName(x.w)}: ${p.code}`, p, x, t, skipped: pending.length-1});
+    }
+    if (x.state === "nocontact" && p.study === "NC3") list.push({prio:3, date:d0(p.created_at), kind:"nocontact", text:`${p.code} chưa có Zalo`, p, x});
+  }
+  const byZ = {};
+  for (const p of people()) if (p.contact) (byZ[p.contact.replace(/\D/g,"")] ||= []).push(p.code);
+  for (const [z, codes] of Object.entries(byZ)) if (codes.length > 1)
+    list.push({prio:2, date:today, kind:"dup", text:`Có thể trùng người (cùng số Zalo): ${codes.join(", ")}`});
+  return list.sort((a,b)=>a.prio-b.prio || a.date-b.date);
+}
+
+/* =========================================================
+   GỌI MÁY CHỦ (hoặc dữ liệu mẫu)
+   ========================================================= */
+async function call(fn, args){
+  if (S.demo) return demoCall(fn, args||{});
+  const { data, error } = await S.sb.rpc(fn, args||{});
+  if (error) throw new Error(error.message);
+  return data;
+}
+async function reload(){ S.data = await call("admin_dashboard"); render(); }
+
+function msgFor(p, x, kind){
+  const t = msgTpl(kind);
+  const days = x?.due ? Math.max(0, Math.round((x.due - TODAY())/DAY)) : "";
+  return t.replaceAll("{dong}", x?.close ? fmtFull(x.close) : "").replaceAll("{lan}", x?.w ?? 1).replaceAll("{link}", linkFor(p, x?.w ?? 1)).replaceAll("{ngay}", days).replaceAll("{ma}", p.code);
+}
+async function copy(text, label){ try { await navigator.clipboard.writeText(text); toast(label || "Đã sao chép"); } catch(e){ modal(`<h2>Sao chép thủ công</h2><textarea readonly>${esc(text)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sec" data-close>Đóng</button></div>`); } }
+async function logTouch(p, w, kind){ await call("admin_log_reminder", {p_code:p.code, p_wave:w, p_kind:kind}); toast("Đã đánh dấu"); await reload(); }
+
+/* =========================================================
+   GIAO DIỆN
+   ========================================================= */
+function modal(html, onMount){
+  const bg = document.createElement("div"); bg.className = "modalbg";
+  bg.innerHTML = `<div class="modal">${html}</div>`;
+  bg.addEventListener("click", e => { if (e.target === bg || e.target.hasAttribute("data-close")) bg.remove(); });
+  document.body.appendChild(bg); if (onMount) onMount(bg); return bg;
+}
+function confirmBox(text, okLabel, onOk){
+  modal(`<p>${text}</p><div class="row" style="justify-content:flex-end"><button class="btn sec" data-close>Hủy</button><button class="btn warn" id="okb">${okLabel}</button></div>`,
+    bg => bg.querySelector("#okb").onclick = async ()=>{ bg.remove(); await onOk(); });
+}
+
+function render(){
+  if (!S.data) return;
+  const tasksN = autoTasks().filter(t=>t.date <= TODAY()).length + (S.data.tasks||[]).filter(t=>!t.done && t.due_date && d0(t.due_date) <= TODAY()).length;
+  const alertsN = (S.data.alerts||[]).filter(a=>!a.handled_at).length;
+  app.innerHTML = `
+  ${S.demo ? `<div class="banner">Đang xem thử với dữ liệu mẫu. Mọi thay đổi chỉ nằm trên trang này, không lưu vào máy chủ.</div>` : ""}
+  <header>
+    <h1>Quản lý khảo sát người cứu hộ</h1>
+    <select id="fStudy">${["NC3","NC2","NC1","ALL"].map(k=>`<option value="${k}" ${S.study===k?"selected":""}>${k==="ALL"?"Tất cả nghiên cứu":STUDY[k]}</option>`).join("")}</select>
+    <label class="small row"><input type="checkbox" id="fTest" ${S.showTest?"checked":""}> Hiện dữ liệu thử</label>
+    ${S.demo?"":`<span class="live" id="liveAt">${S.liveAt?"Cập nhật "+S.liveAt.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}):""}</span>
+    <button class="btn sec sm" id="refresh" title="Tải lại dữ liệu ngay">↻</button>
+    <button class="bell" id="bell" title="Thông báo">🔔${unseenCount()?`<span class="bd">${unseenCount()}</span>`:""}</button>`}
+    <button class="btn sec sm" id="logout">${S.demo?"Thoát xem thử":"Đăng xuất"}</button>
+  </header>
+  <div class="tabs">
+    ${[["cal","Lịch"],["todo","Việc cần làm",tasksN],["ppl","Người tham gia"],["smp","Tuyển mẫu"],["alerts","Cảnh báo an toàn",alertsN],["export","Xuất dữ liệu"],["set","Cài đặt"]]
+      .map(([k,l,n])=>`<button class="tab ${S.tab===k?"on":""}" data-tab="${k}">${l}${n?`<span class="bd">${n}</span>`:""}</button>`).join("")}
+  </div>
+  <div id="view"></div>`;
+  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ S.tab=b.dataset.tab; render(); });
+  $("fStudy").onchange = e => { S.study = e.target.value; render(); };
+  $("fTest").onchange = e => { S.showTest = e.target.checked; render(); };
+  if (!S.demo) { $("refresh").onclick = ()=>poll(true); $("bell").onclick = openFeed; }
+  $("logout").onclick = async ()=>{ clearInterval(S.liveTimer); S.liveTimer = null; if (!S.demo && S.sb) await S.sb.auth.signOut(); S.data=null; S.demo=false; loginView(); };
+  ({cal:viewCal, todo:viewTodo, ppl:viewPeople, smp:viewSample, alerts:viewAlerts, export:viewExport, set:viewSettings})[S.tab]();
+}
+
+/* ---------- LỊCH ---------- */
+function viewCal(){
+  const m = S.month || (S.month = new Date(TODAY().getFullYear(), TODAY().getMonth(), 1));
+  const ev = eventsByDay();
+  const first = new Date(m), start = add(first, -((first.getDay()+6)%7));
+  const days = Array.from({length:42}, (_,i)=>add(start,i));
+  const sel = S.selDay || ymd(TODAY());
+  const cell = d => {
+    const k = ymd(d), e = ev[k] || {contact:[],due:[],done:[],close:[]};
+    const late = d < TODAY() && e.contact.length;
+    const pills = [
+      e.contact.length ? `<span class="pill ${late?"p-late":"p-contact"}">${e.contact.length}<span class="t"> liên hệ</span></span>` : "",
+      e.due.length ? `<span class="pill p-due">${e.due.length}<span class="t"> đến hạn</span></span>` : "",
+      e.done.length ? `<span class="pill p-done">${e.done.length}<span class="t"> đã làm</span></span>` : ""
+    ].join("");
+    return `<div class="day ${d.getMonth()!==m.getMonth()?"out":""} ${k===ymd(TODAY())?"today":""} ${k===sel?"sel":""}" data-day="${k}"><span class="n">${d.getDate()}</span>${pills}</div>`;
+  };
+  $("view").innerHTML = `<div class="grid2">
+    <div class="card">
+      <div class="cal-head"><button class="btn sec sm" id="pm">‹</button><b>Tháng ${m.getMonth()+1}/${m.getFullYear()}</b><button class="btn sec sm" id="nm">›</button><button class="btn sec sm" id="tm">Hôm nay</button></div>
+      <div class="cal">${["T2","T3","T4","T5","T6","T7","CN"].map(x=>`<div class="dow">${x}</div>`).join("")}${days.map(cell).join("")}</div>
+      <div class="legend"><span class="pill p-contact">Cần liên hệ</span><span class="pill p-late">Liên hệ bị trễ</span><span class="pill p-due">Đến hạn làm bài</span><span class="pill p-done">Đã làm</span></div>
+    </div>
+    <div class="card" id="dayPanel"></div>
+  </div>`;
+  $("pm").onclick = ()=>{ S.month = new Date(m.getFullYear(), m.getMonth()-1, 1); viewCal(); };
+  $("nm").onclick = ()=>{ S.month = new Date(m.getFullYear(), m.getMonth()+1, 1); viewCal(); };
+  $("tm").onclick = ()=>{ S.month = null; S.selDay = ymd(TODAY()); viewCal(); };
+  $("view").querySelectorAll("[data-day]").forEach(c=>c.onclick=()=>{ S.selDay = c.dataset.day; viewCal(); });
+  dayPanel(sel, ev[sel]);
+}
+
+function personLine(p, x, extra){
+  return `<b>${esc(p.code)}</b> <span class="muted small">${esc(p.contact || "chưa có Zalo")}</span>${p.is_test?` <span class="tag p-late">thử</span>`:""}${extra?`<div class="small muted">${extra}</div>`:""}`;
+}
+function dayPanel(k, e){
+  e = e || {contact:[],due:[],done:[],close:[]};
+  const d = new Date(k+"T00:00:00");
+  const sec = (title, arr, fn) => arr.length ? `<div class="group">${title} (${arr.length})</div>` + arr.map(fn).join("") : "";
+  $("dayPanel").innerHTML = `<h2>Ngày ${fmtFull(d)}</h2>` +
+    (e.contact.length+e.due.length+e.done.length+e.close.length === 0 ? `<p class="muted">Không có việc gì trong ngày này.</p>` : "") +
+    sec("Cần liên hệ", e.contact, ({p,x,t},i)=>`<div class="item"><div class="body">${personLine(p,x,`${TOUCH[t.kind]} ${waveName(x.w)}${x.due?`, đến hạn ${fmt(x.due)}`:""}`)}
+      <div class="acts"><button class="btn sm" data-msg="c${i}">Sao chép tin nhắn</button><button class="btn sec sm" data-link="c${i}">Sao chép link</button><button class="btn sec sm" data-log="c${i}">Đã nhắn ✓</button></div></div></div>`) +
+    sec("Đến hạn làm bài", e.due, ({p,x})=>`<div class="item"><div class="body">${personLine(p,x,`${waveName(x.w)}: ${STATE[x.state][0]}, đóng ${fmt(x.close)}`)}</div></div>`) +
+    sec("Hết hạn hôm nay", e.close, ({p,x})=>`<div class="item"><div class="body">${personLine(p,x,`${waveName(x.w)}: ${STATE[x.state][0]}`)}</div></div>`) +
+    sec("Đã làm", e.done, ({p,x})=>`<div class="item"><div class="body">${personLine(p,x,`Hoàn thành ${waveName(x.w)}`)}</div></div>`);
+  const get = id => e.contact[Number(id.slice(1))];
+  $("dayPanel").querySelectorAll("[data-msg]").forEach(b=>b.onclick=()=>{ const o=get(b.dataset.msg); copy(msgFor(o.p,o.x,o.t.kind), "Đã sao chép tin nhắn"); });
+  $("dayPanel").querySelectorAll("[data-link]").forEach(b=>b.onclick=()=>{ const o=get(b.dataset.link); copy(linkFor(o.p,o.x.w), "Đã sao chép link"); });
+  $("dayPanel").querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{ const o=get(b.dataset.log); logTouch(o.p, o.x.w, o.t.kind); });
+}
+
+/* ---------- VIỆC CẦN LÀM ---------- */
+function viewTodo(){
+  const auto = autoTasks(), today = TODAY(), manual = S.data.tasks || [];
+  const groups = [["Quá hạn", t=>t.date < today], ["Hôm nay", t=>ymd(t.date)===ymd(today)], ["Sắp tới (7 ngày)", t=>t.date > today && t.date <= add(today,7)]];
+  const upcoming = [];
+  for (const p of people()) for (const x of plan(p)) if (!["done","declined"].includes(x.state))
+    (x.touches||[]).forEach(t=>{ if(!t.logged && t.date > today && t.date <= add(today,7)) upcoming.push({prio:1,date:t.date,kind:"touch",text:`${TOUCH[t.kind]} ${waveName(x.w)}: ${p.code}`,p,x,t}); });
+  const all = [...auto, ...upcoming];
+  const autoRow = (t,i) => `<div class="item"><div class="body"><div>${t.kind==="alert"?`<span class="tag p-late">An toàn</span>`:""}${esc(t.text)}</div>
+    <div class="small muted">${fmtFull(t.date)}${t.p?.contact?` · Zalo ${esc(t.p.contact)}`:""}${t.skipped?` · bỏ qua ${t.skipped} mốc trước đó`:""}</div>
+    <div class="acts">${t.kind==="touch"?`<button class="btn sm" data-amsg="${i}">Sao chép tin nhắn</button><button class="btn sec sm" data-alog="${i}">Đã nhắn ✓</button>`:""}
+    ${t.kind==="alert"?`<button class="btn sm" data-agoto="1">Mở cảnh báo</button>`:""}
+    ${t.kind==="late"?`<button class="btn sec sm" data-amsg2="${i}">Sao chép tin nhắc</button><button class="btn sec sm" data-alog2="${i}">Đã nhắc ✓</button>`:""}</div></div></div>`;
+  let h = `<div class="grid2"><div class="card"><h2>Việc tự sinh từ lịch</h2>`;
+  for (const [title, f] of groups) { const arr = all.map((t,i)=>[t,i]).filter(([t])=>f(t)); if (arr.length) h += `<div class="group">${title} (${arr.length})</div>` + arr.map(([t,i])=>autoRow(t,i)).join(""); }
+  if (!all.length) h += `<p class="muted">Không có việc nào.</p>`;
+  h += `</div><div class="card"><h2>Việc của bạn</h2>
+    <div class="row" style="margin-bottom:8px"><input id="tt" placeholder="Thêm việc, ví dụ: gọi đội trưởng đội X" style="flex:1;min-width:180px"><input type="date" id="td"><button class="btn" id="ta">Thêm</button></div>
+    ${manual.length ? manual.map(t=>`<div class="item"><input type="checkbox" class="chk" data-tdone="${t.id}" ${t.done?"checked":""}>
+      <div class="body" style="${t.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(t.title)}<div class="small muted">${t.due_date?fmtFull(t.due_date):"Không hạn"}${t.due_date && !t.done && d0(t.due_date)<today?` · <span style="color:var(--red)">quá hạn</span>`:""}</div></div>
+      <button class="btn sec sm" data-tdel="${t.id}">Xóa</button></div>`).join("") : `<p class="muted">Chưa có việc nào.</p>`}
+  </div></div>`;
+  $("view").innerHTML = h;
+  const v = $("view");
+  v.querySelectorAll("[data-amsg]").forEach(b=>b.onclick=()=>{ const t=all[b.dataset.amsg]; copy(msgFor(t.p,t.x,t.t.kind),"Đã sao chép tin nhắn"); });
+  v.querySelectorAll("[data-alog]").forEach(b=>b.onclick=()=>{ const t=all[b.dataset.alog]; logTouch(t.p,t.x.w,t.t.kind); });
+  v.querySelectorAll("[data-amsg2]").forEach(b=>b.onclick=()=>{ const t=all[b.dataset.amsg2]; copy(msgFor(t.p,t.x,"after"),"Đã sao chép tin nhắn"); });
+  v.querySelectorAll("[data-alog2]").forEach(b=>b.onclick=()=>{ const t=all[b.dataset.alog2]; logTouch(t.p,t.x.w,"after-late"); });
+  v.querySelectorAll("[data-agoto]").forEach(b=>b.onclick=()=>{ S.tab="alerts"; render(); });
+  $("ta").onclick = async ()=>{ const title=$("tt").value.trim(); if(!title) return; await call("admin_task_save",{p_id:null,p_title:title,p_due:$("td").value||null,p_done:false,p_code:null}); await reload(); };
+  v.querySelectorAll("[data-tdone]").forEach(c=>c.onchange=async ()=>{ const t=manual.find(x=>x.id==c.dataset.tdone); await call("admin_task_save",{p_id:t.id,p_title:t.title,p_due:t.due_date,p_done:c.checked,p_code:t.code}); await reload(); });
+  v.querySelectorAll("[data-tdel]").forEach(b=>b.onclick=async ()=>{ await call("admin_task_delete",{p_id:Number(b.dataset.tdel)}); await reload(); });
+}
+
+/* ---------- NGƯỜI THAM GIA ---------- */
+function viewPeople(){
+  const list = people().filter(p => !S.q || (p.code+" "+(p.label||"")+" "+(p.team||"")+" "+(p.contact||"")+" "+(p.note||"")).toLowerCase().includes(S.q.toLowerCase()));
+  const chip = (p, x) => { const [l,c] = STATE[x.state]; return `<span class="w ${c}" title="${l}">${x.w}: ${l}${x.done?` ${fmt(x.done)}`:x.due&&x.state!=="waiting"?` (hạn ${fmt(x.due)})`:""}</span>`; };
+  $("view").innerHTML = `<div class="card">
+    <div class="row" style="margin-bottom:10px"><input id="q" placeholder="Tìm mã, Zalo, ghi chú" value="${esc(S.q)}" style="flex:1;min-width:160px"><button class="btn" id="add">+ Thêm người</button></div>
+    <p class="small muted">${list.length} người, ${list.filter(p=>p.followup).length} người đồng ý được mời nghiên cứu sau (nhãn "mời NC sau": chép số sang danh sách riêng ngoại tuyến trước khi xóa liên lạc). Người làm qua link chung (Nghiên cứu 3, lần 1) tự xuất hiện ở đây kèm số Zalo họ để lại.</p>
+    <div style="overflow-x:auto"><table><tr><th>Mã</th><th>Zalo</th><th>Các lần khảo sát</th><th>Ghi chú</th><th></th></tr>
+    ${list.map((p,i)=>`<tr style="${p.withdrawn_at?"opacity:.5":""}"><td><b>${esc(p.code)}</b>${p.is_test?` <span class="tag p-late">thử</span>`:""}${p.label?` <span class="tag p-due">${esc(p.label)}</span>`:""}${p.team?` <span class="tag p-contact">${esc(p.team)}</span>`:""}${(p.sessions||[]).some(x=>x.status==="ineligible")?` <span class="tag p-late">không đủ ĐK</span>`:""}${SUB[p.study]&&p.subgroup?`<div class="small muted">${esc(subName(p.study,p.subgroup))}</div>`:""}<div class="small muted">${S.study==="ALL"?STUDY[p.study]+"<br>":""}tạo ${fmtFull(p.created_at)}</div></td>
+      <td>${esc(p.contact||"")}${p.followup?`<div><span class="tag p-due" title="Đồng ý được mời nghiên cứu sau: chép số sang danh sách riêng ngoại tuyến trước khi xóa liên lạc sau T3">mời NC sau</span></div>`:""}</td>
+      <td>${p.withdrawn_at?`<span class="w p-late">Đã rút dữ liệu ${fmtFull(p.withdrawn_at)}</span>`:plan(p).map(x=>chip(p,x)).join("<br>")}</td>
+      <td class="small">${esc(p.note||"")}</td>
+      <td><button class="btn sec sm" data-edit="${i}">Sửa</button></td></tr>`).join("")}
+    </table></div></div>`;
+  $("q").oninput = e => { S.q = e.target.value; const pos=e.target.selectionStart; viewPeople(); $("q").focus(); $("q").setSelectionRange(pos,pos); };
+  $("add").onclick = addPerson;
+  $("view").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editPerson(list[b.dataset.edit]));
+}
+function addPerson(preset){
+  const st0 = typeof preset === "string" ? preset : (["NC1","NC2","NC3"].includes(S.study) ? S.study : "NC3");
+  const subOpts = st => SUB[st] ? SUB[st].map(([k,l])=>`<option value="${k}">${l}</option>`).join("") : "";
+  modal(`<h2>Thêm người tham gia</h2>
+    <div class="row" style="flex-direction:column;align-items:stretch">
+    <label class="small muted">Nghiên cứu<select id="as">${["NC3","NC2","NC1"].map(k=>`<option value="${k}" ${st0===k?"selected":""}>${STUDY[k]}</option>`).join("")}</select></label>
+    <div class="row"><label class="small muted" id="asgL">Nhóm<select id="asg">${subOpts(st0)}</select></label><label class="small muted">Nhãn (P01, W01, TH1, C01; không bắt buộc)<input id="al" style="width:120px"></label>
+      <label class="small muted" id="adL">Đội<select id="ad"><option value="">chưa gắn đội</option>${(S.data.teams||[]).map(t=>`<option>${esc(t.code)}</option>`).join("")}</select></label></div>
+    <label class="small muted">Số Zalo<input id="az" inputmode="tel"></label>
+    <label class="small muted">Ghi chú (không ghi tên thật)<input id="an" placeholder="Ví dụ: tuyển qua nhóm đội A"></label>
+    <label class="small row"><input type="checkbox" id="at"> Dữ liệu thử</label>
+    <div class="err" id="ae"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn sec" data-close>Hủy</button><button class="btn" id="ao">Tạo mã</button></div></div>`,
+  bg => { const fix = ()=>{ const st = bg.querySelector("#as").value; bg.querySelector("#asg").innerHTML = subOpts(st); bg.querySelector("#asgL").style.display = SUB[st]?"":"none"; bg.querySelector("#adL").style.display = st==="NC3"?"":"none"; };
+    bg.querySelector("#as").onchange = fix; fix();
+    bg.querySelector("#ao").onclick = async ()=>{
+    const study = bg.querySelector("#as").value, sub = SUB[study] ? bg.querySelector("#asg").value : null, label = bg.querySelector("#al").value.trim(), team = study==="NC3" ? bg.querySelector("#ad").value : null;
+    const r = await call("admin_add_participant", {p_study:study, p_contact:bg.querySelector("#az").value, p_note:bg.querySelector("#an").value, p_test:bg.querySelector("#at").checked});
+    if (sub || label || team) await call("admin_sample_save", {p_code:r.code, p_label:label, p_subgroup:sub, p_team:team, p_sample:{}, p_force:null});
+    bg.remove(); await reload();
+    if (study === "NC1" || sub === "pvnt") { const p = S.data.participants.find(x=>x.code===r.code); toast("Đã tạo " + r.code); return editSample(p); }
+    const p = S.data.participants.find(x=>x.code===r.code);
+    modal(`<h2>Đã tạo mã ${esc(r.code)}</h2><p class="small">Link lần 1:</p><p><code>${esc(linkFor(p,1))}</code></p>
+      <div class="row" style="justify-content:flex-end"><button class="btn sec" id="cl">Sao chép link</button><button class="btn" id="cm">Sao chép tin nhắn mời</button><button class="btn sec" data-close>Xong</button></div>`,
+      b2 => { b2.querySelector("#cl").onclick=()=>copy(linkFor(p,1)); b2.querySelector("#cm").onclick=()=>copy(msgFor(p,{w:1},"invite")); });
+  }; });
+}
+function editPerson(p){
+  modal(`<h2>${esc(p.code)}</h2>
+    <div class="row" style="flex-direction:column;align-items:stretch">
+    <label class="small muted">Số Zalo<input id="ez" value="${esc(p.contact||"")}"></label>
+    <label class="small muted">Ghi chú<input id="en" value="${esc(p.note||"")}"></label>
+    <div class="small muted">Link: ${wavesOf(p).map(w=>`<div>${waveName(w)}: <code>${esc(linkFor(p,w))}</code></div>`).join("")}</div>
+    <div class="small muted">Đã liên hệ: ${(p.reminders||[]).length ? p.reminders.map(r=>`${waveName(r.wave)} ${TOUCH[r.kind]||r.kind} ${fmt(r.at)}`).join("; ") : "chưa"}</div>
+    <div><button class="btn sec sm" id="es">Thông tin mẫu (nhãn, nhóm${p.study==="NC3"?", đội":""}...)</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:6px"><button class="btn warn sm" id="ew" ${p.withdrawn_at?"disabled":""}>Rút dữ liệu</button>
+      <span class="row"><button class="btn sec" data-close>Hủy</button><button class="btn" id="eo">Lưu</button></span></div></div>`,
+  bg => {
+    bg.querySelector("#es").onclick = ()=>{ bg.remove(); editSample(p); };
+    bg.querySelector("#eo").onclick = async ()=>{ await call("admin_update_participant",{p_code:p.code,p_contact:bg.querySelector("#ez").value,p_note:bg.querySelector("#en").value}); bg.remove(); await reload(); toast("Đã lưu"); };
+    bg.querySelector("#ew").onclick = ()=>{ bg.remove(); confirmBox(`Xóa toàn bộ câu trả lời và số Zalo của <b>${esc(p.code)}</b>? Mã được giữ lại và đánh dấu "đã rút". Không hoàn tác được.`, "Rút dữ liệu", async ()=>{ await call("admin_withdraw",{p_code:p.code}); await reload(); toast("Đã rút dữ liệu"); }); };
+  });
+}
+
+/* ---------- TUYỂN MẪU (ma trận chọn mẫu, gộp từ file Ma_tran_chon_mau_va_theo_doi_tuyen) ---------- */
+const YN = ["", "Có", "Không"];
+const OPT = {
+  region:["", "Bắc", "Trung", "Nam"],
+  work:["", "Vớt đuối nước", "Cứu hộ bờ biển", "Cứu hộ giao thông", "Ứng phó thiên tai", "Khác"],
+  yband:["", "<2", "2–5", "6–10", ">10"],
+  gender:["", "Nam", "Nữ"],
+  aband:["", "18–29", "30–44", "45–60"],
+  rband:["", "<10", "10–50", ">50"],
+  mode:["", "Trực tiếp", "Video Zalo"],
+  st1:["", "Chưa hẹn", "Đã hẹn PV1", "Xong PV1", "Xong PV2", "Rút", "Không đủ ĐK"],
+  force:["", "1 Tình nguyện", "2 Vũ trang có biên chế", "3 Chuyên trách có lương", "4 Lực lượng địa phương"],
+  edu:["", "≤ THCS", "THPT", "Trên THPT"],
+  nc1:["", "Không", "Có (loại)"],
+  round:["", "1", "2"],
+  mainexp:["", "Đuối nước", "Tai nạn giao thông", "Lũ lụt", "Sạt lở", "Khác"],
+  ttype:["", "Tình nguyện", "Vũ trang", "Chuyên trách", "Địa phương", "Hỗn hợp"],
+  permit:["", "Không cần", "Đang xin", "Đã có"]
+};
+const SUB = {NC1:[["chinh","Chính thức (P)"],["cho","Danh sách chờ (W)"],["thu","Phỏng vấn thử (TH)"]],
+             NC2:[["pvnt","Phỏng vấn nhận thức (C)"],["dt","Điền thử"],["rt","Test-retest"]]};
+const subName = (st, k) => ((SUB[st]||[]).find(x=>x[0]===k)||[])[1] || "";
+const FMAP = {volunteer:"1 Tình nguyện", state:"2 Vũ trang có biên chế", professional:"3 Chuyên trách có lương", militia:"4 Lực lượng địa phương"};
+const G3 = {TN:"Nhóm 1 tình nguyện", SS:"Nhóm so sánh (2, 3, 4)", LOAI:"Loại (115, không thuộc đội...)", "?":"Chưa xếp"};
+const digits = s => String(s||"").replace(/\D/g,"").replace(/^84/,"0");
+const visible = p => S.showTest || !p.is_test;
+const doneW = (p, w) => !p.withdrawn_at && (bestSession(p, w)||{}).status === "completed";
+
+/* Giá trị gợi ý lấy từ phiếu thông tin trên web (khi người đó đã làm bảng hỏi) */
+function webInfo(p){
+  const I = p.info || {}, o = {};
+  const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
+  const age = num(I["info.age"]), yrs = num(I["info.years"]), rec = I["info.recoveries"], last = I["info.last_recovery"], f = I["info.force"], job = I["info.jobtype"], g = I["info.gender"];
+  if (age !== null) { o.age = age >= 18 && age <= 60 ? "Có" : "Không"; o.aband = age < 18 || age > 60 ? "" : age < 30 ? "18–29" : age < 45 ? "30–44" : "45–60"; }
+  if (yrs !== null) { o.years2 = yrs >= 2 ? "Có" : "Không"; o.yband = yrs < 2 ? "<2" : yrs <= 5 ? "2–5" : yrs <= 10 ? "6–10" : ">10"; }
+  if (rec) { o.body = rec === "0" ? "Không" : "Có"; o.rband = {"0":"<10","1-3":"<10","4-10":"<10","11-50":"10–50","50+":">50"}[rec] || ""; }
+  if (last) o.last1m = ["lt1w","1w-1m"].includes(last) ? "Không" : "Có";
+  if (Array.isArray(f) && f.length) { o.vol = f.includes("volunteer") ? "Có" : "Không"; const k = f.filter(x=>FMAP[x]); if (k.length === 1 && f.length === 1) o.force = FMAP[k[0]]; }
+  if (g) o.gender = {nam:"Nam", nu:"Nữ"}[g] || "";
+  if (Array.isArray(job)) { const m = {drowning:"Vớt đuối nước", traffic:"Cứu hộ giao thông", disaster:"Ứng phó thiên tai"}; const x = job.find(j=>m[j]); if (x) o.work = m[x]; }
+  return o;
+}
+/* Giá trị dùng: bạn nhập > gợi ý từ web */
+function sv(p, k){ const m = (p.sample||{})[k]; if (m !== undefined && m !== null && m !== "") return [String(m), false]; const w = webInfo(p)[k]; return w ? [w, true] : ["", false]; }
+const val = (p, k) => sv(p, k)[0];
+function cellV(p, k){ const [v, web] = sv(p, k); return v ? (web ? `<i class="muted" title="Gợi ý từ bảng hỏi web, chưa xác nhận">${esc(v)}*</i>` : esc(v)) : ""; }
+
+/* NC2, NC3: lý do không đủ điều kiện từ phần sàng lọc trên web (đơn đạo đức 3d, 3e) */
+const INEL = {age:"Ngoài 18–60 tuổi", months:"Trong đội dưới 6 tháng", ptsd_tx:"Đang điều trị PTSD", med_change:"Đổi thuốc tâm thần trong 4 tuần", dx:"Tự báo loạn thần hoặc nghiện chất", prior:"Đã tham gia NC1/NC2 (tự báo)"};
+function inelReasons(p){
+  const I = p.info || {}, r = [];
+  const has = k => I[k] !== undefined && I[k] !== null && I[k] !== "";
+  if (has("info.age") && (Number(I["info.age"]) < 18 || Number(I["info.age"]) > 60)) r.push("age");
+  if (has("info.years") && Number(I["info.years"]) < 0.5) r.push("months");
+  if (I["info.ptsd_tx"] === "yes") r.push("ptsd_tx");
+  if (I["info.med_change"] === "yes") r.push("med_change");
+  if (I["info.dx_self"] === "yes") r.push("dx");
+  if (I["info.prior"] === "yes") r.push("prior");
+  return r;
+}
+const isInel = p => (p.sessions||[]).some(x=>x.status==="ineligible") || inelReasons(p).length > 0;
+const reasonRows = list => Object.entries(INEL).map(([k,l])=>`<tr><td>${l}</td><td>${list.filter(p=>inelReasons(p).includes(k)).length}</td></tr>`);
+
+/* NC1: đủ điều kiện */
+const CRIT1 = [["age","Tuổi 18–60"],["years2","≥ 2 năm trong đội"],["body","Đã vớt thi thể"],["last1m","Lần gần nhất ≥ 1 tháng"],["vol","Đi vớt với tư cách tình nguyện"]];
+function elig1(p){
+  const s = p.sample || {};
+  if (s.other_ex) return "Không đủ";
+  const v = CRIT1.map(([k])=>val(p, k));
+  if (v.some(x=>x === "Không")) return "Không đủ";
+  if (v.every(x=>x === "Có") && s.screen_done) return "Đủ";
+  return "";
+}
+/* NC3: xếp nhóm */
+function g3(p){
+  if (p.force_override) return p.force_override;
+  const f = (p.info||{})["info.force"];
+  if (!Array.isArray(f) || !f.length) return "?";
+  const k = f.filter(x=>x !== "other");
+  if (!k.length) return "?";
+  if (!k.includes("volunteer")) return "SS";
+  if (k.length === 1 && !f.includes("other")) return "TN";
+  return "?";
+}
+/* Kiểm tra chéo: cùng số Zalo ở nghiên cứu khác */
+function zaloIndex(){
+  const m = {};
+  for (const p of S.data.participants) { const z = digits(p.contact); if (z.length >= 8) (m[z] ||= []).push(p); }
+  return m;
+}
+function crossHits(p, studies){
+  const z = digits(p.contact); if (z.length < 8) return [];
+  return (S.ZI[z]||[]).filter(q => q.code !== p.code && studies.includes(q.study));
+}
+
+const pct = x => x === "" || x === null || isNaN(x) ? "" : Math.round(x*100) + "%";
+const okTag = (have, need) => have >= need ? `<span class="w p-done">Đạt</span>` : `<span class="w p-late">Thiếu ${need - have}</span>`;
+const selBox = (id, opts, cur, hint) => `<select id="${id}">${opts.map(o=>`<option value="${esc(o)}" ${String(cur??"")===o?"selected":""}>${o===""?(hint?`chưa nhập (web: ${esc(hint)})`:"chưa nhập"):esc(o)}</option>`).join("")}</select>`;
+function tbl(head, rows, cls){ return `<div style="overflow-x:auto"><table class="${cls||""}"><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`; }
+
+function viewSample(){
+  S.ZI = zaloIndex();
+  const st = S.smp || (S.smp = ["NC1","NC2","NC3"].includes(S.study) ? S.study : "NC3");
+  $("view").innerHTML = `<div class="row" style="margin-bottom:10px">
+      ${["NC1","NC2","NC3"].map(k=>`<button class="tab ${st===k?"on":""}" data-smp="${k}">${STUDY[k]}</button>`).join("")}
+      <span style="flex:1"></span><button class="btn sec sm" id="smpX">Tải các bảng này (Excel)</button></div>
+    <p class="small muted" style="margin-top:0">Số liệu tự cập nhật khi người tham gia làm xong bảng hỏi. Ô có dấu * (chữ nghiêng) là gợi ý lấy từ bảng hỏi web, bạn bấm "Sửa" để xác nhận. Chỉ ghi mã và nhãn, không ghi tên, tên đội hay địa danh cụ thể.</p>
+    <div id="smpView"></div>`;
+  $("view").querySelectorAll("[data-smp]").forEach(b=>b.onclick=()=>{ S.smp = b.dataset.smp; viewSample(); });
+  $("smpX").onclick = ()=>{
+    if (!window.XLSX) { toast("Chưa tải được thư viện Excel"); return; }
+    const wb = XLSX.utils.book_new();
+    $("smpView").querySelectorAll("table").forEach((t,i)=>XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(t, {raw:true}), (t.dataset.name || ("Bang"+(i+1))).slice(0,31)));
+    download(`Ma_tran_mau_${st}_${ymd(new Date())}.xlsx`, new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  };
+  ({NC1:sampleNC1, NC2:sampleNC2, NC3:sampleNC3})[st]();
+}
+
+/* ---------- NC1 ---------- */
+function sampleNC1(){
+  const L = S.data.participants.filter(p=>p.study==="NC1" && visible(p)).sort((a,b)=>String(a.label||"~").localeCompare(String(b.label||"~")) || a.created_at.localeCompare(b.created_at));
+  const P = L.filter(p=>p.subgroup==="chinh" && !p.withdrawn_at);
+  const pv1 = P.filter(p=>p.sample?.pv1), pv2 = P.filter(p=>p.sample?.pv2);
+  const gate = P.filter(p=>p.sample?.pv1 && p.sample.pv1 <= "2027-04-30").length;
+  const eligible = L.filter(p=>elig1(p)==="Đủ").length;
+  const q1 = p => { const s = bestSession(p,1); return s ? (s.status==="completed"?"Đã làm":s.status==="started"?"Đang làm":"Từ chối") : ""; };
+  const head = ["Nhãn","Mã web","Loại","Ngày sàng lọc", ...CRIT1.map(c=>c[1]),"Đủ điều kiện","Vùng","Trải nghiệm vớt chính","Số năm","Giới","Nhóm tuổi","Số lần vớt","Vai trò kép","Hình thức","Ngày PV1","Ngày PV2","Trạng thái","Bảng hỏi web",""];
+  const rows = L.map((p,i)=>{ const e = elig1(p), s = p.sample||{};
+    return `<tr style="${p.withdrawn_at?"opacity:.5":""}"><td><b>${esc(p.label||"")}</b></td><td class="small">${esc(p.code)}${p.is_test?` <span class="tag p-late">thử</span>`:""}</td><td class="small">${esc(subName("NC1",p.subgroup))}</td><td>${s.screen_date?fmtFull(s.screen_date):""}</td>
+      ${CRIT1.map(([k])=>`<td>${cellV(p,k)}</td>`).join("")}
+      <td>${e==="Đủ"?`<span class="w p-done">Đủ</span>`:e==="Không đủ"?`<span class="w p-late">Không đủ</span>`:`<span class="small muted">${s.screen_done?"":"chưa xong sàng lọc"}</span>`}</td>
+      ${["region","mainexp","yband","gender","aband","rband"].map(k=>`<td>${cellV(p,k)}</td>`).join("")}<td>${esc(s.dual||"")}</td><td>${esc(s.mode||"")}</td>
+      <td>${s.pv1?fmtFull(s.pv1):""}</td><td>${s.pv2?fmtFull(s.pv2):""}</td><td>${esc(s.st1||"")}</td><td class="small">${q1(p)}</td>
+      <td><button class="btn sec sm" data-se="${i}">Sửa</button></td></tr>`; });
+  const notOk = k => L.filter(p=>val(p,k)==="Không").length;
+  const reasons = [...CRIT1.map(([k,l])=>`<tr><td>${l}</td><td>${notOk(k)}</td></tr>`), `<tr><td>Lý do khác (gồm sàng lọc an toàn theo PL5; chi tiết ghi ở bảng ngoại tuyến)</td><td>${L.filter(p=>p.sample?.other_ex).length}</td></tr>`];
+  const desc = (label, key, groups, use) => groups.map((g,j)=>`<tr><td>${j?"":label}</td><td>${g}</td><td>${P.filter(p=>val(p,key)===g).length}</td><td class="small muted">${j?"":use}</td></tr>`).join("");
+  const nA = L.filter(p=>["chinh","cho"].includes(p.subgroup) && !p.withdrawn_at && elig1(p)==="Đủ" && val(p,"mainexp")==="Đuối nước").length;
+  const decision = nA >= 6 ? `<span class="w p-done">Giữ cách A</span>` : ymd(TODAY()) < "2027-02-28" ? `<span class="w p-due">Đang tuyển theo cách A</span>` : `<span class="w p-late">Mở cách B: mời người ở danh sách dự phòng</span>`;
+  $("smpView").innerHTML = `<div class="card"><h2>Nghiên cứu 1: tiến độ</h2>
+    <p class="small muted">Chọn có chủ đích, đồng nhất (Smith và cs., 2022). Mục tiêu 6–8 người hoàn thành 2 buổi (tối đa 10); dự phòng 2–3; phỏng vấn thử 1–2. Chỉ nhận nhóm 1 (tình nguyện). Cách A: trải nghiệm vớt chính là đuối nước; cách B chỉ mở nếu đến 28/2/2027 chưa đủ 6 người. Danh sách chờ (W) khi gọi vào thì đổi sang mã P tiếp theo còn trống.</p>
+    ${tbl(["Mục","Hiện có","Mục tiêu","Tình trạng"], [
+      `<tr><td>Người đủ điều kiện (mọi nhãn)</td><td>${eligible}</td><td></td><td></td></tr>`,
+      `<tr><td>Mã P xong PV1</td><td>${pv1.length}</td><td>6</td><td>${okTag(pv1.length,6)}</td></tr>`,
+      `<tr><td>Cổng 1: mã P xong PV1 trước 30/4/2027</td><td>${gate}</td><td>6</td><td>${okTag(gate,6)}</td></tr>`,
+      `<tr><td>Mã P hoàn thành 2 buổi</td><td>${pv2.length}</td><td>6–8</td><td>${okTag(pv2.length,6)}</td></tr>`,
+      `<tr><td>Đủ điều kiện, trải nghiệm chính là đuối nước (mã P và W, cách A)</td><td>${nA}</td><td>6</td><td>${okTag(nA,6)}</td></tr>`,
+      `<tr><td>Quyết định ngày 28/2/2027: giữ cách A hay mở cách B</td><td colspan="3">${decision}</td></tr>`], "") .replace("<table class=\"\">","<table data-name=\"NC1 tien do\">")}
+    </div>
+    <div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0;flex:1">Sàng lọc và theo dõi</h2><button class="btn sm" id="add1">+ Thêm người sàng lọc</button></div>
+    ${tbl(head, rows).replace("<table class=\"\">","<table data-name=\"NC1 sang loc\">")}
+    ${L.length?"":`<p class="muted">Chưa có ai. Bấm "Thêm người sàng lọc" sau mỗi cuộc gọi sàng lọc.</p>`}
+    <p class="small muted">Không lưu tên. "Đủ" chỉ hiện khi 5 tiêu chí đều "Có" và bạn đã đánh dấu "Hoàn tất sàng lọc". Kết quả sàng lọc an toàn không lưu trên máy chủ, chỉ ghi ở bảng ngoại tuyến (ổ mã hóa).</p></div>
+    <div class="grid2"><div class="card"><h2>Mô tả mẫu: chỉ ghi nhận, không phải chỉ tiêu (mã P)</h2>
+    <p class="small muted" style="margin-top:0">IPA cần mẫu nhỏ, đồng nhất. Không cố tìm cho đủ mỗi nhóm; người có đặc điểm hiếm (ví dụ vai trò kép) là trường hợp làm sáng tỏ, không đại diện cho nhóm.</p>
+    ${tbl(["Chiều","Nhóm","Số người","Dùng để"], [
+      desc("Trải nghiệm vớt chính","mainexp",["Đuối nước","Tai nạn giao thông","Lũ lụt","Sạt lở","Khác"],"Kiểm tra tính đồng nhất (cách A: tất cả là đuối nước)"),
+      desc("Vùng","region",["Bắc","Trung","Nam"],"Mô tả mẫu"),
+      desc("Số năm","yband",["2–5","6–10",">10"],"Mô tả mẫu"),
+      desc("Giới","gender",["Nam","Nữ"],"Mô tả mẫu"),
+      desc("Số lần vớt","rband",["<10","10–50",">50"],"Mô tả; liên quan giả định 1"),
+      desc("Vai trò kép","dual",["Có","Không"],"Mô tả; liên quan giả định 2"),
+      desc("Hình thức","mode",["Trực tiếp","Video Zalo"],"Báo cáo hình thức từng buổi")]).replace("<table class=\"\">","<table data-name=\"NC1 mo ta mau\">")}</div>
+    <div class="card"><h2>Lý do không đủ điều kiện</h2>${tbl(["Tiêu chí","Số người \"Không\""], reasons).replace("<table class=\"\">","<table data-name=\"NC1 ly do\">")}</div></div>`;
+  $("smpView").querySelectorAll("[data-se]").forEach(b=>b.onclick=()=>editSample(L[b.dataset.se]));
+  $("add1").onclick = ()=>addPerson("NC1");
+}
+
+/* ---------- NC2 ---------- */
+function sampleNC2(){
+  const all0 = S.data.participants.filter(p=>p.study==="NC2" && visible(p) && !p.withdrawn_at);
+  const inelList = all0.filter(p=>p.subgroup!=="pvnt" && isInel(p));
+  const all = all0.filter(p=>p.subgroup==="pvnt" || !isInel(p));
+  const C = all.filter(p=>p.subgroup==="pvnt").sort((a,b)=>String(a.label||"~").localeCompare(String(b.label||"~")));
+  const DT = all.filter(p=>p.subgroup==="dt"), RT = all.filter(p=>p.subgroup!=="dt" && p.subgroup!=="pvnt");
+  const dtDone = DT.filter(p=>doneW(p,1)).length, rt1 = RT.filter(p=>doneW(p,1)).length, rt2 = RT.filter(p=>doneW(p,1)&&doneW(p,2)).length;
+  const rec2w = RT.filter(p=>doneW(p,2) && (p.info||{})["retest.recovery_2w"]==="yes").length;
+  const nc1hit = p => crossHits(p, ["NC1"]).length > 0;
+  const nc1v = p => p.sample?.nc1 || (nc1hit(p) ? "Có (loại)" : "");
+  const rows = C.map((p,i)=>{ const s = p.sample||{}; return `<tr><td><b>${esc(p.label||"")}</b><div class="small muted">${esc(p.code)}</div></td><td>${esc(s.round||"")}</td><td>${cellV(p,"force")}</td><td>${esc(s.edu||"")}</td><td>${esc(s.region||"")}</td>
+    <td>${cellV(p,"aband")}</td><td>${cellV(p,"yband")}</td><td>${cellV(p,"rband")}</td><td>${esc(s.dual||"")}</td><td>${nc1v(p)==="Có (loại)"?`<span class="w p-late">Có (loại)</span>${!p.sample?.nc1?` <span class="small muted">trùng Zalo</span>`:""}`:esc(nc1v(p))}</td><td>${esc(s.mode||"")}</td><td>${s.date?fmtFull(s.date):""}</td><td>${esc(s.misread??"")}</td>
+    <td><button class="btn sec sm" data-se="${i}">Sửa</button></td></tr>`; });
+  const cnt = (key, g) => C.filter(p=>val(p,key)===g).length;
+  const d = (label, key, groups, hints) => groups.map((g,j)=>`<tr><td>${j?"":label}</td><td>${g}</td><td>${hints[j]??""}</td><td>${cnt(key,g)}</td></tr>`).join("");
+  const low = cnt("edu","≤ THCS") + cnt("edu","THPT");
+  const byForce = arr => ["1 Tình nguyện","2 Vũ trang có biên chế","3 Chuyên trách có lương","4 Lực lượng địa phương"].map(g=>arr.filter(p=>val(p,"force")===g).length);
+  const fd = byForce(DT.filter(p=>doneW(p,1))), fr = byForce(RT.filter(p=>doneW(p,1)));
+  const base = surveyUrl();
+  $("smpView").innerHTML = `<div class="card"><h2>Điền thử và test-retest (tự đếm từ web)</h2>
+    ${tbl(["Mẫu","Tối thiểu","Tối đa","Đã có","Tình trạng"], [
+      `<tr><td>Điền thử</td><td>10</td><td>20</td><td>${dtDone}</td><td>${okTag(dtDone,10)}</td></tr>`,
+      `<tr><td>Test-retest: lần 1 (tuyển 60–80)</td><td>60</td><td>80</td><td>${rt1}</td><td>${okTag(rt1,60)}</td></tr>`,
+      `<tr><td>Test-retest: ghép được 2 lần (≥ 50 theo COSMIN)</td><td>50</td><td>70</td><td>${rt2}</td><td>${okTag(rt2,50)}</td></tr>`,
+      `<tr><td>Test-retest: có vớt thi thể trong 2 tuần giữa hai lần (loại khi phân tích độ nhạy)</td><td colspan="2">ghi nhận</td><td>${rec2w}</td><td></td></tr>`,
+      `<tr><td>Dừng ở phần sàng lọc vì không đủ điều kiện (không tính ở trên)</td><td colspan="2">ghi nhận</td><td>${inelList.length}</td><td></td></tr>`]).replace("<table class=\"\">","<table data-name=\"NC2 dien thu retest\">")}
+    ${tbl(["Đã làm xong lần 1, theo nhóm lực lượng","Nhóm 1","Nhóm 2","Nhóm 3","Nhóm 4","Chọn nhiều nhóm hoặc khác"], [
+      `<tr><td>Điền thử</td>${fd.map(n=>`<td>${n}</td>`).join("")}<td>${dtDone-fd.reduce((a,b)=>a+b,0)}</td></tr>`,
+      `<tr><td>Test-retest</td>${fr.map(n=>`<td>${n}</td>`).join("")}<td>${rt1-fr.reduce((a,b)=>a+b,0)}</td></tr>`]).replace("<table class=\"\">","<table data-name=\"NC2 theo nhom\">")}
+    <div class="row" style="margin-top:10px"><span class="small muted">Link chung:</span>
+      <button class="btn sec sm" id="lDT">Sao chép link điền thử</button><button class="btn sec sm" id="lRT">Sao chép link test-retest</button></div>
+    <p class="small muted">Chọn thuận tiện. Mỗi người mở link chung được hỏi vài câu sàng lọc (tuổi, thời gian trong đội, điều trị, đã tham gia NC1 chưa); ai không đủ điều kiện được cảm ơn và dừng. Người test-retest để lại Zalo; 14 ngày sau, việc "Gửi link lần 2" tự hiện ở Lịch và Việc cần làm. Lần 2 có câu "trong 2 tuần có vớt thi thể không".</p>
+    ${inelList.length?`<details><summary class="small">Lý do không đủ điều kiện (${inelList.length})</summary>${tbl(["Lý do","Số người"], reasonRows(inelList)).replace("<table class=\"\">","<table data-name=\"NC2 ly do loai\">")}</details>`:""}</div>
+    <div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0;flex:1">Phỏng vấn nhận thức (mã C)</h2><button class="btn sm" id="add2">+ Thêm người phỏng vấn</button></div>
+    <p class="small muted" style="margin-top:0">Chọn có chủ đích để đa dạng (Willis, 2005). Vòng 1 khoảng 6 người (7–8/2027); vòng 2 6–9 người (12/2027–1/2028). Không nhận người đã tham gia Nghiên cứu 1: trang tự báo nếu trùng số Zalo.</p>
+    ${tbl(["Nhãn","Vòng","Nhóm lực lượng","Học vấn","Vùng","Nhóm tuổi","Số năm","Số lần vớt","Vai trò kép","Đã tham gia NC1?","Hình thức","Ngày PV","Số mục hiểu sai",""], rows).replace("<table class=\"\">","<table data-name=\"NC2 PV nhan thuc\">")}
+    ${C.length?"":`<p class="muted">Chưa có ai.</p>`}</div>
+    <div class="card"><h2>Ma trận đa dạng (chỉ mã C, mục tiêu là gợi ý)</h2>
+    ${tbl(["Chiều","Nhóm","Gợi ý","Số người"], [
+      d("Vòng","round",["1","2"],["≈ 6","6–9"]),
+      d("Lực lượng","force",["1 Tình nguyện","2 Vũ trang có biên chế","3 Chuyên trách có lương","4 Lực lượng địa phương"],["đa số","≥ 1 nếu được phép","≥ 1 nếu được","≥ 1 nếu được"]),
+      d("Học vấn","edu",["≤ THCS","THPT","Trên THPT"],[`≥ 3 người từ THPT trở xuống (hiện ${low})`]),
+      d("Vùng","region",["Bắc","Trung","Nam"],["≥ 2","≥ 2","≥ 2"]),
+      d("Số lần vớt","rband",["<10","10–50",">50"],["có cả người vớt ít","","và người vớt nhiều lần"]),
+      d("Vai trò kép","dual",["Có","Không"],["≥ 2 nếu được",""]),
+      `<tr><td colspan="3">Kiểm tra: người đã tham gia NC1</td><td>${C.filter(p=>nc1v(p)==="Có (loại)").length ? `<span class="w p-late">${C.filter(p=>nc1v(p)==="Có (loại)").length} người cần loại</span>` : `<span class="w p-done">Ổn</span>`}</td></tr>`]).replace("<table class=\"\">","<table data-name=\"NC2 da dang\">")}</div>`;
+  $("smpView").querySelectorAll("[data-se]").forEach(b=>b.onclick=()=>editSample(C[b.dataset.se]));
+  $("add2").onclick = ()=>addPerson("NC2");
+  $("lDT").onclick = ()=>copy(`${base}?s=nc2&g=dt`, "Đã sao chép link điền thử");
+  $("lRT").onclick = ()=>copy(`${base}?s=nc2`, "Đã sao chép link test-retest");
+}
+
+/* ---------- NC3 ---------- */
+function sampleNC3(){
+  const teams = (S.data.teams||[]).filter(t=>S.showTest || !t.is_test);
+  const ppl0 = S.data.participants.filter(p=>p.study==="NC3" && visible(p) && !p.withdrawn_at);
+  const inelList = ppl0.filter(isInel);
+  const ppl = ppl0.filter(p=>!isInel(p) && p.force_override!=="LOAI");
+  const agg = list => { const o = {consent: list.filter(p=>(p.info||{})["consent.waves"]==="yes").length};
+    for (const w of [1,2,3]) { const d = list.filter(p=>doneW(p,w)); o["t"+w+"TN"] = d.filter(p=>g3(p)==="TN").length; o["t"+w+"SS"] = d.filter(p=>g3(p)==="SS").length; o["t"+w+"Q"] = d.filter(p=>g3(p)==="?").length; }
+    o.t1 = o.t1TN + o.t1SS; o.t2 = o.t2TN + o.t2SS; o.t3 = o.t3TN + o.t3SS; return o; };
+  const per = teams.map(t=>({t, a:agg(ppl.filter(p=>p.team===t.code))}));
+  const none = agg(ppl.filter(p=>!p.team || !teams.find(t=>t.code===p.team)));
+  const tot = agg(ppl), elig = teams.reduce((s,t)=>s+(Number(t.eligible)||0),0), contacted = teams.reduce((s,t)=>s+(Number(t.contacted)||0),0);
+  const share = a => tot.t1 ? a.t1/tot.t1 : "";
+  const over25 = per.filter(x=>tot.t1 && x.a.t1/tot.t1 > 0.25).length;
+  const r = (a,b) => b ? a/b : "";
+  const row = (lab, t, a, i) => `<tr><td><b>${lab}</b></td><td>${esc(t?.region||"")}</td><td>${esc(t?.team_type||"")}</td><td>${esc(t?.main_force||"")}</td><td>${esc(t?.work_type||"")}</td>
+    <td>${t?.contacted??""}</td><td>${t?.eligible??""}</td><td>${a.consent}</td><td>${a.t1TN}</td><td>${a.t1SS}</td><td>${a.t2TN}</td><td>${a.t2SS}</td><td>${a.t3TN}</td><td>${a.t3SS}</td>
+    <td><b>${a.t1}</b>${a.t1Q?` <span class="small muted">+${a.t1Q} chưa xếp</span>`:""}</td><td><b>${a.t3}</b></td><td>${share(a)!=="" && share(a)>0.25?`<span class="w p-late">${pct(share(a))}</span>`:pct(share(a))}</td><td>${pct(r(a.t1,t?.eligible))}</td><td>${pct(r(a.t2,a.t1))}</td><td>${pct(r(a.t3,a.t1))}</td>
+    <td>${t?.permit==="Đang xin"?`<span class="w p-late">Đang xin</span>`:esc(t?.permit||"")}</td><td>${esc(t?.liaison||"")}</td><td class="small">${esc(t?.note||"")}</td>
+    <td>${t?`<span class="row" style="flex-wrap:nowrap"><button class="btn sm" data-tl="${i}">Link đội</button><button class="btn sec sm" data-te="${i}">Sửa</button></span>`:""}</td></tr>`;
+  const regionT1 = g => per.filter(x=>x.t.region===g).reduce((s,x)=>s+x.a.t1,0);
+  const t1done = ppl.filter(p=>doneW(p,1));
+  const one = t1done.filter(p=>(p.info||{})["anchor.q1"]==="one"), mixed = t1done.filter(p=>(p.info||{})["anchor.q1"]==="mixed");
+  const imp = p => (p.info||{})["anchor.impact"];
+  const onlyR = one.filter(p=>Array.isArray(imp(p)) && imp(p).length && imp(p).every(x=>x==="none")).length;
+  const affected = one.filter(p=>Array.isArray(imp(p)) && imp(p).some(x=>x!=="none")).length;
+  const sub = (lab, use, n, need) => `<tr><td>${lab}</td><td class="small">${use}</td><td>${need}</td><td>${n}</td><td>${typeof need==="number" ? (n>=need?`<span class="w p-done">Đủ: CFA đa nhóm</span>`:`<span class="w p-late">Thiếu ${need-n}: dùng MNLFA</span>`) : ""}</td></tr>`;
+  const prev = ppl.filter(p=>crossHits(p,["NC1","NC2"]).length), loai = ppl.filter(p=>p.force_override==="LOAI"), unk = t1done.filter(p=>g3(p)==="?");
+  const t1Exp = S.t1Exp ?? Math.max(tot.t1, 400);
+  $("smpView").innerHTML = `<div class="card"><h2>Kiểm tra mục tiêu</h2>
+    ${tbl(["Mục","Mục tiêu","Hiện có","Tình trạng"], [
+      `<tr><td>Thành viên đủ điều kiện trong danh sách đội (điều kiện mở T1)</td><td>400</td><td>${elig}</td><td>${okTag(elig,400)}</td></tr>`,
+      `<tr><td>Xong T1 (sàn)</td><td>320</td><td>${tot.t1}</td><td>${okTag(tot.t1,320)}</td></tr>`,
+      `<tr><td>Xong T1 (mục tiêu an toàn)</td><td>400</td><td>${tot.t1}</td><td>${okTag(tot.t1,400)}</td></tr>`,
+      `<tr><td>Xong T3</td><td>200</td><td>${tot.t3}</td><td>${okTag(tot.t3,200)}</td></tr>`,
+      `<tr><td>Nhóm 1 tình nguyện: xong T1 / T3</td><td>ghi nhận</td><td>${tot.t1TN} / ${tot.t3TN}</td><td></td></tr>`,
+      `<tr><td>Nhóm so sánh: xong T1</td><td>≈ 100</td><td>${tot.t1SS}</td><td>${tot.t1SS===0?"":tot.t1SS>=100?`<span class="w p-done">Đủ cho kiểm định bất biến tình nguyện và so sánh</span>`:`<span class="w p-late">Dưới 100: chỉ mô tả và phân tích độ nhạy</span>`}</td></tr>`,
+      `<tr><td>Nhóm so sánh: xong T3</td><td>ghi nhận</td><td>${tot.t3SS}</td><td></td></tr>`,
+      `<tr><td>Đội vượt 25% tổng T1 (nên bằng 0)</td><td>0</td><td>${over25}</td><td>${over25?`<span class="w p-late">Cần thêm đội khác</span>`:`<span class="w p-done">Ổn</span>`}</td></tr>`,
+      `<tr><td>Đội cần phép nhưng chưa có (Đang xin)</td><td>ghi nhận</td><td>${teams.filter(t=>t.permit==="Đang xin").length}</td><td></td></tr>`,
+      ...["Bắc","Trung","Nam"].map(g=>`<tr><td>Miền ${g}: xong T1</td><td>ghi nhận</td><td>${regionT1(g)}</td><td></td></tr>`)]).replace("<table class=\"\">","<table data-name=\"NC3 muc tieu\">")}
+    <p class="small muted">Chọn thuận tiện theo cụm (đội), mục tiêu đủ cỡ. Mục tiêu 400 / 320 / 200 theo Kế hoạch nghiên cứu v3.1 và trao đổi 21/11/2026; con số cuối do mô phỏng Monte Carlo (9–11/2027). Chỉ mở T1 khi danh sách đội có ≥ 400 thành viên đủ điều kiện; không đội nào quá 25% số người T1.</p></div>
+    <div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0;flex:1">Tuyển theo đội, xếp theo người</h2><button class="btn sm" id="addT">+ Thêm đội</button></div>
+    <p class="small muted" style="margin-top:0">Mỗi đội có link riêng (nút "Link đội"); ai mở link đó được tính vào đội. TN = nhóm 1 tình nguyện, SS = nhóm so sánh (2, 3, 4), xếp tự động theo câu "Anh/chị thuộc loại lực lượng nào?".</p>
+    ${tbl(["Mã đội","Vùng","Loại đội","Nhóm lực lượng chính","Loại việc chính","Đã liên hệ","Thành viên đủ ĐK","Đồng ý","T1 TN","T1 SS","T2 TN","T2 SS","T3 TN","T3 SS","T1 tổng","T3 tổng","% của tổng T1","Tham gia T1","Giữ T2","Giữ T3","Phép đơn vị","Liên lạc (mã)","Ghi chú",""],
+      [...per.map((x,i)=>row(esc(x.t.code)+(x.t.is_test?` <span class="tag p-late">thử</span>`:""), x.t, x.a, i)),
+       ...(none.consent+none.t1+none.t1Q ? [row(`<span class="muted">Chưa gắn đội</span>`, null, none)] : []),
+       `<tr style="font-weight:600"><td>Tổng</td><td></td><td></td><td></td><td></td><td>${contacted}</td><td>${elig}</td><td>${tot.consent}</td><td>${tot.t1TN}</td><td>${tot.t1SS}</td><td>${tot.t2TN}</td><td>${tot.t2SS}</td><td>${tot.t3TN}</td><td>${tot.t3SS}</td><td>${tot.t1}</td><td>${tot.t3}</td><td></td><td>${pct(r(tot.t1,elig))}</td><td>${pct(r(tot.t2,tot.t1))}</td><td>${pct(r(tot.t3,tot.t1))}</td><td></td><td></td><td></td><td></td></tr>`]).replace("<table class=\"\">","<table data-name=\"NC3 theo doi\">")}
+    ${teams.length?"":`<p class="muted">Chưa có đội nào. Bấm "Thêm đội" (mã D01, D02...).</p>`}</div>
+    ${unk.length?`<div class="card"><h2>Cần xếp nhóm (${unk.length})</h2><p class="small muted" style="margin-top:0">Người chọn nhiều loại lực lượng hoặc "Khác". Xếp theo nhóm CHÍNH và tư cách khi đi vớt thi thể. Cấp cứu 115 hoặc không thuộc đội nào: chọn "Loại".</p>
+      ${tbl(["Mã","Đội","Đã chọn","Ghi thêm (Khác)","Xếp vào"], unk.map((p,i)=>`<tr><td><b>${esc(p.code)}</b></td><td>${esc(p.team||"")}</td><td class="small">${esc(((p.info||{})["info.force"]||[]).map(x=>FMAP[x]||"Khác").join("; "))}</td><td class="small">${esc((p.info||{})["info.force_other"]||"")}</td>
+        <td><select data-g3="${i}"><option value="">chọn</option><option value="TN">Nhóm 1 tình nguyện</option><option value="SS">Nhóm so sánh</option><option value="LOAI">Loại</option></select></td></tr>`)).replace("<table class=\"\">","<table data-name=\"NC3 can xep\">")}</div>`:""}
+    <div class="grid2"><div class="card"><h2>Nhóm con cho kiểm định giả định (tự đếm từ T1)</h2>
+    ${tbl(["Nhóm con","Dùng cho","Cần","Số người ở T1","Tình trạng"], [
+      sub("Neo: chọn một lần cụ thể","1c: bất biến PTCI-9 giữa hai kiểu neo", one.length, 100),
+      sub("Neo: nhiều lần hòa lẫn (trả lời về công việc nói chung)","1c", mixed.length, 100),
+      sub("Vai trò: chỉ cứu","2a: bất biến theo vai trò", onlyR, 100),
+      sub("Vai trò: vừa cứu vừa bị ảnh hưởng (bản thân hoặc gia đình)","2a", affected, 100),
+      sub("Nhóm 1 tình nguyện","so sánh tình nguyện và nhóm so sánh", tot.t1TN, "ghi nhận"),
+      sub("Nhóm so sánh (2, 3, 4)","so sánh tình nguyện và nhóm so sánh", tot.t1SS, "ghi nhận")]).replace("<table class=\"\">","<table data-name=\"NC3 nhom con\">")}
+    <p class="small muted">Vai trò chỉ tính ở người chọn một lần cụ thể (câu hỏi ảnh hưởng trực tiếp chỉ hỏi khi có lần cụ thể). Nhóm neo không chọn trước được; nhóm vai trò kép có thể tăng bằng cách ưu tiên liên hệ đội ở vùng vừa bị lũ bão nặng. 1a (tỷ lệ chọn "nhiều lần hòa lẫn") và 1b (gọi tên lại ở T2) tính từ dữ liệu, không cần ngưỡng cỡ nhóm.</p></div>
+    <div class="card"><h2>Kiểm tra chéo</h2>
+    ${tbl(["Mục","Số người","Mã"], [
+      `<tr><td>Tự báo đã tham gia NC1/NC2 (dừng ở sàng lọc)</td><td>${inelList.filter(p=>inelReasons(p).includes("prior")).length}</td><td></td></tr>`,
+      `<tr><td>Không đủ điều kiện vì tiêu chí loại khác (điều trị PTSD, đổi thuốc 4 tuần, loạn thần/nghiện chất, tuổi, dưới 6 tháng)</td><td>${inelList.filter(p=>inelReasons(p).some(k=>k!=="prior")).length}</td><td class="small">${Object.entries(INEL).filter(([k])=>k!=="prior").map(([k,l])=>`${l}: ${inelList.filter(p=>inelReasons(p).includes(k)).length}`).join("<br>")}</td></tr>`,
+      `<tr><td>Trùng Zalo với người NC1 hoặc NC2 (cần loại)</td><td>${prev.length}</td><td class="small">${prev.map(p=>esc(p.code)+" ↔ "+crossHits(p,["NC1","NC2"]).map(q=>esc(q.label||q.code)).join(", ")).join("<br>")}</td></tr>`,
+      `<tr><td>Đã xếp "Loại" (115, không thuộc đội nào)</td><td>${loai.length}</td><td class="small">${loai.map(p=>esc(p.code)).join(", ")}</td></tr>`]).replace("<table class=\"\">","<table data-name=\"NC3 kiem tra cheo\">")}
+    <h2 style="margin-top:14px">Sơ đồ dòng (STROBE)</h2>
+    ${tbl(["Bước","Số người"], [["Đã liên hệ (tổng cột của các đội)",contacted],["Thành viên đủ điều kiện trong danh sách đội",elig],["Mở link và trả lời sàng lọc",ppl0.length],["Dừng ở sàng lọc vì không đủ điều kiện",inelList.length],["Xếp loại (115, không thuộc đội)",ppl0.filter(p=>p.force_override==="LOAI" && !isInel(p)).length],["Đồng ý tham gia",tot.consent],["Xong T1",tot.t1],["Xong T2",tot.t2],["Xong T3",tot.t3]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`)).replace("<table class=\"\">","<table data-name=\"NC3 so do dong\">")}
+    <h2 style="margin-top:14px">Kịch bản cỡ mẫu T3</h2>
+    <div class="row"><label>Số người xong T1 dự kiến<input type="number" id="t1e" value="${t1Exp}" style="width:110px"></label></div>
+    ${tbl(["Tỷ lệ giữ đến T3","Số người ở T3","Đạt ≥ 200?"], [0.5,0.6,0.7,0.8].map(x=>{ const n=Math.round(t1Exp*x); return `<tr><td>${x*100}%</td><td>${n}</td><td>${n>=200?`<span class="w p-done">Đạt</span>`:`<span class="w p-late">Không</span>`}</td></tr>`; })).replace("<table class=\"\">","<table data-name=\"NC3 kich ban T3\">")}
+    <p class="small muted">Nếu đến T3 còn dưới 150 người: mô hình T1→T2 thành phân tích chính (kế hoạch v3.1).</p></div></div>`;
+  const v = $("smpView");
+  v.querySelectorAll("[data-te]").forEach(b=>b.onclick=()=>editTeam(per[b.dataset.te].t));
+  v.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>copy(`${surveyUrl()}?s=nc3&d=${per[b.dataset.tl].t.code}`, "Đã sao chép link đội " + per[b.dataset.tl].t.code));
+  $("addT").onclick = ()=>editTeam(null);
+  $("t1e").onchange = e => { S.t1Exp = Number(e.target.value)||0; sampleNC3(); };
+  v.querySelectorAll("[data-g3]").forEach(s=>s.onchange=async ()=>{ const p = unk[s.dataset.g3]; if (!s.value) return;
+    await call("admin_sample_save", {p_code:p.code, p_label:p.label, p_subgroup:p.subgroup, p_team:p.team, p_sample:p.sample||{}, p_force:s.value}); await reload(); toast("Đã xếp nhóm"); });
+}
+
+function editTeam(t){
+  const isNew = !t; t = t || {};
+  const next = "D" + String((S.data.teams||[]).reduce((m,x)=>Math.max(m, Number(String(x.code).slice(1))||0), 0) + 1).padStart(2,"0");
+  modal(`<h2>${isNew?"Thêm đội":"Đội "+esc(t.code)}</h2>
+    <div class="row" style="flex-direction:column;align-items:stretch">
+    <label class="small muted">Mã đội (không ghi tên đội)<input id="tc" value="${esc(t.code||next)}" ${isNew?"":"disabled"}></label>
+    <div class="row"><label class="small muted">Vùng${selBox("tr",OPT.region,t.region)}</label><label class="small muted">Loại đội${selBox("tt",OPT.ttype,t.team_type)}</label></div>
+    <label class="small muted">Nhóm lực lượng chính${selBox("tf",OPT.force,t.main_force)}</label>
+    <label class="small muted">Loại việc chính${selBox("tw",OPT.work,t.work_type)}</label>
+    <div class="row"><label class="small muted">Đã liên hệ<input type="number" id="tk" value="${t.contacted??""}" style="width:90px"></label><label class="small muted">Thành viên đủ điều kiện<input type="number" id="te" value="${t.eligible??""}" style="width:110px"></label><label class="small muted">Phép đơn vị${selBox("tp",OPT.permit,t.permit)}</label></div>
+    <label class="small muted">Liên lạc (mã, không ghi tên)<input id="tl" value="${esc(t.liaison||"")}"></label>
+    <label class="small muted">Ghi chú<input id="tn" value="${esc(t.note||"")}"></label>
+    <label class="small row"><input type="checkbox" id="tx" ${t.is_test?"checked":""}> Dữ liệu thử</label>
+    <div class="err" id="terr"></div>
+    <div class="row" style="justify-content:space-between">${isNew?"<span></span>":`<button class="btn warn sm" id="tdel">Xóa đội</button>`}<span class="row"><button class="btn sec" data-close>Hủy</button><button class="btn" id="tok">Lưu</button></span></div></div>`,
+  bg => {
+    const q = id => bg.querySelector("#"+id).value;
+    bg.querySelector("#tok").onclick = async ()=>{
+      const code = q("tc").trim().toUpperCase();
+      if (!/^D\d{2,3}$/.test(code)) { bg.querySelector("#terr").textContent = "Mã đội dạng D01, D02..."; return; }
+      await call("admin_team_save", {p:{code, region:q("tr"), team_type:q("tt"), main_force:q("tf"), work_type:q("tw"), contacted:q("tk"), eligible:q("te"), permit:q("tp"), liaison:q("tl"), note:q("tn"), is_test:bg.querySelector("#tx").checked}});
+      bg.remove(); await reload(); toast("Đã lưu đội");
+    };
+    const del = bg.querySelector("#tdel");
+    if (del) del.onclick = ()=>{ bg.remove(); confirmBox(`Xóa đội <b>${esc(t.code)}</b>? Người đã gắn đội này sẽ thành "chưa gắn đội"; câu trả lời không bị xóa.`, "Xóa đội", async ()=>{ await call("admin_team_delete",{p_code:t.code}); await reload(); }); };
+  });
+}
+
+/* Sửa thông tin mẫu của một người */
+function editSample(p){
+  const s = {...(p.sample||{})}, w = webInfo(p), st = p.study;
+  const f = (k, label, opts) => `<label class="small muted">${label}${selBox("f_"+k, opts, s[k], w[k])}</label>`;
+  const dt = (k, label) => `<label class="small muted">${label}<input type="date" id="f_${k}" value="${esc(s[k]||"")}"></label>`;
+  let body = `<div class="row"><label class="small muted">Nhãn${st==="NC1"?" (P01, W01, TH1)":st==="NC2"?" (C01...)":""}<input id="f_label" value="${esc(p.label||"")}" style="width:110px"></label>`;
+  if (SUB[st]) body += `<label class="small muted">Nhóm<select id="f_sub">${SUB[st].map(([k,l])=>`<option value="${k}" ${p.subgroup===k?"selected":""}>${l}</option>`).join("")}</select></label>`;
+  if (st === "NC3") body += `<label class="small muted">Đội<select id="f_team"><option value="">chưa gắn đội</option>${(S.data.teams||[]).map(t=>`<option ${p.team===t.code?"selected":""}>${esc(t.code)}</option>`).join("")}</select></label>
+    <label class="small muted">Xếp nhóm<select id="f_force"><option value="">tự động (${G3[g3({...p, force_override:null})]})</option>${["TN","SS","LOAI"].map(k=>`<option value="${k}" ${p.force_override===k?"selected":""}>${G3[k]}</option>`).join("")}</select></label>`;
+  body += `</div>`;
+  if (st === "NC1") body += `<div class="row">${dt("screen_date","Ngày sàng lọc")}</div>
+    <div class="row">${CRIT1.map(([k,l])=>f(k,l,YN)).join("")}</div>
+    <label class="small row"><input type="checkbox" id="f_screen_done" ${s.screen_done?"checked":""}> Hoàn tất sàng lọc (gồm sàng lọc an toàn theo Phụ lục 5; chi tiết chỉ ghi ở bảng ngoại tuyến)</label>
+    <label class="small row"><input type="checkbox" id="f_other_ex" ${s.other_ex?"checked":""}> Không đủ điều kiện vì lý do khác</label>
+    <div class="row">${f("region","Vùng",OPT.region)}${f("mainexp","Trải nghiệm vớt chính",OPT.mainexp)}${f("yband","Số năm",OPT.yband)}${f("gender","Giới",OPT.gender)}${f("aband","Nhóm tuổi",OPT.aband)}${f("rband","Số lần vớt",OPT.rband)}${f("dual","Vai trò kép (bản thân/gia đình bị ảnh hưởng)",YN)}${f("mode","Hình thức",OPT.mode)}</div>
+    <div class="row">${dt("pv1","Ngày PV1")}${dt("pv2","Ngày PV2")}${f("st1","Trạng thái",OPT.st1)}</div>`;
+  if (st === "NC2") body += `<div class="row">${f("round","Vòng",OPT.round)}${f("force","Nhóm lực lượng",OPT.force)}${f("edu","Học vấn",OPT.edu)}${f("region","Vùng",OPT.region)}${f("aband","Nhóm tuổi",OPT.aband)}${f("yband","Số năm",OPT.yband)}${f("rband","Số lần vớt",OPT.rband)}${f("dual","Vai trò kép",YN)}
+    ${f("nc1","Đã tham gia NC1?",OPT.nc1)}${f("mode","Hình thức",OPT.mode)}${dt("date","Ngày PV")}<label class="small muted">Số mục hiểu sai<input type="number" id="f_misread" value="${esc(s.misread??"")}" style="width:90px"></label></div>`;
+  modal(`<h2>${esc(p.label||p.code)} <span class="small muted">${esc(p.code)}</span></h2>${body}
+    <p class="small muted">"web: ..." là gợi ý từ bảng hỏi người đó đã làm; để trống thì dùng gợi ý, chọn giá trị để xác nhận hoặc sửa.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn sec" data-close>Hủy</button><button class="btn" id="fok">Lưu</button></div>`,
+  bg => { bg.querySelector(".modal").style.maxWidth = "720px";
+    bg.querySelector("#fok").onclick = async ()=>{
+      const o = {};
+      bg.querySelectorAll("[id^=f_]").forEach(el=>{ const k = el.id.slice(2); if (["label","sub","team","force"].includes(k)) return;
+        if (el.type === "checkbox") { if (el.checked) o[k] = true; } else if (el.value !== "") o[k] = el.type==="number" ? Number(el.value) : el.value; });
+      const g = id => bg.querySelector("#"+id)?.value ?? null;
+      await call("admin_sample_save", {p_code:p.code, p_label:g("f_label"), p_subgroup:g("f_sub") ?? p.subgroup, p_team:st==="NC3"?g("f_team"):p.team, p_sample:o, p_force:st==="NC3"?g("f_force"):p.force_override});
+      bg.remove(); await reload(); toast("Đã lưu");
+    };
+  });
+}
+
+/* ---------- CẢNH BÁO ---------- */
+function viewAlerts(){
+  const al = (S.data.alerts||[]).filter(a=>{ const p=S.data.participants.find(x=>x.code===a.code); return S.showTest || !p?.is_test; });
+  const open = al.filter(a=>!a.handled_at), done = al.filter(a=>a.handled_at);
+  const row = a => { const p = S.data.participants.find(x=>x.code===a.code) || {}; return `<div class="item"><div class="body">
+    <b>${esc(a.code)}</b> · PHQ-9 câu 9 = <b>${esc(a.detail?.value)}</b> · ${waveName(a.detail?.wave||1)} · ${fmtFull(a.created_at)}
+    <div class="small muted">Zalo: ${esc(p.contact||"không có")}</div>
+    ${a.handled_at?`<div class="small">Đã xử lý ${fmtFull(a.handled_at)}: ${esc(a.handled_note||"")}</div>`:
+      `<div class="acts"><input data-note="${a.id}" placeholder="Ghi chú xử lý (đã gọi, kết quả...)" style="flex:1;min-width:200px"><button class="btn sm" data-handle="${a.id}">Đã xử lý</button></div>`}</div></div>`; };
+  $("view").innerHTML = `<div class="card"><h2>Chưa xử lý (${open.length})</h2>
+    <p class="small muted">Theo kế hoạch: liên hệ trong 24 giờ nếu người đó có để lại Zalo, đánh giá nguy cơ theo quy trình an toàn (Phụ lục 5).</p>
+    ${open.map(row).join("") || `<p class="muted">Không có cảnh báo nào.</p>`}</div>
+    <div class="card"><h2>Đã xử lý (${done.length})</h2>${done.map(row).join("") || `<p class="muted">Chưa có.</p>`}</div>`;
+  $("view").querySelectorAll("[data-handle]").forEach(b=>b.onclick=async ()=>{
+    const note = $("view").querySelector(`[data-note="${b.dataset.handle}"]`).value.trim();
+    if (!note) { toast("Ghi chú cách xử lý trước"); return; }
+    await call("admin_alert_handle",{p_id:Number(b.dataset.handle),p_note:note}); await reload();
+  });
+}
+
+/* ---------- XUẤT DỮ LIỆU (dạng rộng) ---------- */
+const MISSING_CODES = {"__skipped__":"skipped"};
+function widen(rows, study){
+  const waves = WAVES[study], byCode = {}, multiVals = {};
+  for (const r of rows) for (const [k,v] of Object.entries(r.answers||{})) if (Array.isArray(v) && !k.endsWith("_order")) { multiVals[k] ||= new Set(); v.forEach(x=>multiVals[k].add(x)); }
+  for (const r of rows) {
+    if (!S.exTest && r.is_test) continue;
+    const o = byCode[r.code] ||= {code:r.code, study:study, is_test:r.is_test?1:0};
+    const sfx = `_t${r.wave}`, A = r.answers || {};
+    o["status"+sfx] = r.status; o["started"+sfx] = r.started_at; o["completed"+sfx] = r.completed_at || "";
+    o["minutes"+sfx] = r.completed_at ? Math.round((new Date(r.completed_at)-new Date(r.started_at))/600)/100 : "";
+    o["form_version"+sfx] = r.form_version || "";
+    let skipped = 0;
+    for (const [k,v] of Object.entries(A)) {
+      if (k.startsWith("consent.time") ) { o["consent_time"+sfx] = v; continue; }
+      const col = k.replace(/\./g,"_");
+      if (v === "__skipped__") { skipped++; if (multiVals[k]) [...multiVals[k]].sort().forEach(x=>o[`${col}_${x}${sfx}`]=""); else o[col+sfx] = ""; continue; }
+      if (Array.isArray(v)) {
+        if (k.endsWith("_order")) { o[col+sfx] = v.join(">"); continue; }
+        [...multiVals[k]].sort().forEach(x=>o[`${col}_${x}${sfx}`] = v.includes(x) ? 1 : 0);
+      } else o[col+sfx] = v === "__none__" ? "none" : v;
+    }
+    o["n_skipped"+sfx] = skipped;
+    const sc = (pre, n) => { const vals = Array.from({length:n},(_,i)=>A[`${pre}.${i+1}`]).filter(x=>typeof x==="number"); return [vals.length, vals.length===n ? vals.reduce((a,b)=>a+b,0) : ""]; };
+    if ("pcl5.1" in A) { const [n,t]=sc("pcl5",20); o["pcl5_answered"+sfx]=n; o["pcl5_total"+sfx]=t; }
+    if ("phq9.1" in A) { const [n,t]=sc("phq9",9); o["phq9_answered"+sfx]=n; o["phq9_total"+sfx]=t; }
+  }
+  const out = Object.values(byCode);
+  const cols = [...new Set(out.flatMap(o=>Object.keys(o)))];
+  const order = c => { const m = c.match(/_t(\d)$/); return [m?Number(m[1]):0, c]; };
+  const fixed = ["code","study","is_test"];
+  const rest = cols.filter(c=>!fixed.includes(c)).sort((a,b)=>{ const [wa]=order(a),[wb]=order(b); return wa-wb || cols.indexOf(a)-cols.indexOf(b); });
+  return {cols:[...fixed, ...rest], rows:out};
+}
+function codebook(cols){
+  const desc = c => {
+    const w = (c.match(/_t(\d)$/)||[])[1]; const base = c.replace(/_t\d$/,""); const t = w?` (lần ${w})`:"";
+    if (/^pcl5_\d+$/.test(base)) return `PCL-5 mục ${base.split("_")[1]}, 0–4${t}`;
+    if (/^phq9_10$/.test(base)) return `PHQ-9 câu 10 (mức khó khăn), 0–3${t}`;
+    if (/^phq9_\d$/.test(base)) return `PHQ-9 mục ${base.split("_")[1]}, 0–3${t}`;
+    if (/^lec5_\d+_[A-F]$/.test(base)) { const [,i,col]=base.split("_"); return `LEC-5 sự việc ${i}, cột ${col} (1 = có chọn)${t}`; }
+    const M = {pcl5_total:"Tổng PCL-5 (chỉ tính khi đủ 20 mục)", pcl5_answered:"Số mục PCL-5 đã trả lời", phq9_total:"Tổng PHQ-9 mục 1–9 (chỉ khi đủ 9 mục)", phq9_answered:"Số mục PHQ-9 đã trả lời",
+      n_skipped:"Số câu người tham gia chủ động bỏ qua", status:"Trạng thái: completed / started / declined / ineligible (dừng ở phần sàng lọc)", minutes:"Số phút làm bài", started:"Thời điểm bắt đầu (UTC)", completed:"Thời điểm hoàn thành (UTC)",
+      form_version:"Phiên bản bảng hỏi", meta_lang:"Ngôn ngữ làm bài", code:"Mã người tham gia", study:"Nghiên cứu", is_test:"1 = dữ liệu thử",
+      anchor_q1:"Có một lần nổi bật (one) hay nhiều lần hòa lẫn (mixed)", anchor_q1_order:"Thứ tự hiện hai lựa chọn câu neo", anchor_description:"Mô tả sự kiện neo (văn bản)", anchor_renominate:"Gọi tên lại sự kiện ở lần này (văn bản; none = không có lần nổi bật)",
+      anchor_gruesome:"Mức ghê sợ 0–4", anchor_attach:"Mức gắn bó tình cảm 0–4", anchor_threat:"Mức đe dọa bản thân 0–4", consent_time:"Thời điểm đồng ý"};
+    return (M[base] || base.replace(/_/g," ")) + t;
+  };
+  return cols.map(c=>({column:c, description:desc(c)}));
+}
+function download(name, blob){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+function viewExport(){
+  const st = S.study === "ALL" ? "NC3" : S.study;
+  $("view").innerHTML = `<div class="card"><h2>Xuất dữ liệu dạng rộng</h2>
+    <p>Mỗi người một dòng. Cột có đuôi <code>_t1</code>, <code>_t2</code>, <code>_t3</code> theo từng lần. Câu bỏ qua để trống (NA), số câu bỏ qua ở cột <code>n_skipped_t*</code>. Câu chọn nhiều ý (LEC-5, loại công việc) tách thành cột 0/1.</p>
+    <div class="row"><label>Nghiên cứu<select id="xs">${["NC3","NC2","NC1"].map(k=>`<option value="${k}" ${st===k?"selected":""}>${STUDY[k]}</option>`).join("")}</select></label>
+    <label class="row" style="flex-direction:row"><input type="checkbox" id="xt"> Gồm dữ liệu thử</label></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="xx">Tải Excel (.xlsx, có sheet giải thích cột)</button><button class="btn sec" id="xc">Tải CSV</button></div>
+    <p class="small muted" id="xi"></p></div>`;
+  const go = async fmt => {
+    S.exTest = $("xt").checked; const study = $("xs").value;
+    const rows = await call("admin_export", {p_study:study});
+    const {cols, rows:data} = widen(rows, study);
+    $("xi").textContent = `${data.length} người, ${cols.length} cột.`;
+    const stamp = ymd(new Date());
+    if (fmt === "csv") {
+      const q = v => { v = v ?? ""; v = String(v); return /[",\n;]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v; };
+      const csv = "﻿" + [cols.join(","), ...data.map(r=>cols.map(c=>q(r[c])).join(","))].join("\n");
+      download(`${study}_wide_${stamp}.csv`, new Blob([csv], {type:"text/csv;charset=utf-8"}));
+    } else {
+      if (!window.XLSX) { toast("Chưa tải được thư viện Excel"); return; }
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.map(r=>Object.fromEntries(cols.map(c=>[c, r[c] ?? ""]))), {header:cols}), "data");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(codebook(cols)), "codebook");
+      const out = XLSX.write(wb, {bookType:"xlsx", type:"array"});
+      download(`${study}_wide_${stamp}.xlsx`, new Blob([out], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    }
+  };
+  $("xx").onclick = ()=>go("xlsx").catch(e=>toast(e.message));
+  $("xc").onclick = ()=>go("csv").catch(e=>toast(e.message));
+}
+
+/* ---------- CÀI ĐẶT ---------- */
+function viewSettings(){
+  const st = S.data.settings, msg = ls("adm:msg") || {};
+  $("view").innerHTML = `<div class="card"><h2>Lịch theo từng người</h2>
+    <div class="row"><label>Khoảng cách giữa các lần (ngày)<input type="number" id="si" value="${st.interval_days}" style="width:110px"></label>
+    <label>Cửa sổ sau ngày đến hạn (ngày)<input type="number" id="sw" value="${st.window_days}" style="width:110px"></label>
+    <label>Nghiên cứu 2: test-retest sau (ngày)<input type="number" id="s2" value="${st.nc2_retest_days}" style="width:110px"></label></div>
+    <div class="row" style="margin-top:8px"><label>Các mốc liên hệ, tính theo ngày so với ngày đến hạn (số dương = trước, 0 = gửi link, số âm = nhắc lại sau)<input id="sr" value="${st.remind_days.join(", ")}" style="width:220px"></label></div>
+    <p class="small muted">Mặc định "0, -11": nhắc lần 1 khi mở đợt (gửi link), nhắc lần 2 trước khi đóng 3 ngày (cửa sổ 14 ngày). Phụ lục 1 mục 7 cho phép tối đa 2 lần nhắc mỗi đợt.</p>
+    <button class="btn" id="ss">Lưu</button></div>
+    <div class="card"><h2>Địa chỉ trang làm bài</h2><input id="su" value="${esc(surveyUrl())}" style="width:100%"><p class="small muted">Dùng để tạo link riêng. Lưu trên trình duyệt này.</p></div>
+    <div class="card"><h2>Mẫu tin nhắn Zalo</h2><p class="small muted">Văn bản mặc định lấy nguyên văn từ Phụ lục 1 mục 7. Sau khi được duyệt, chỉ dùng đúng văn bản đã duyệt. Chỗ thay tự động: {lan} = đợt mấy, {link} = link riêng, {dong} = ngày đóng, {ma} = mã.</p>
+    ${Object.entries({link:"Nhắc lần 1, khi mở đợt",after:"Nhắc lần 2, 3 ngày trước khi đóng",invite:"Mời lần 1 qua link riêng",before:"Báo trước (không dùng)"}).map(([k,l])=>`<label class="small muted">${l}<textarea data-msg="${k}">${esc(msg[k]||DEFAULT_MSG[k])}</textarea></label>`).join("")}
+    <button class="btn" id="sm">Lưu mẫu tin nhắn</button></div>`;
+  $("ss").onclick = async ()=>{
+    const arr = $("sr").value.split(/[,\s]+/).filter(Boolean).map(Number).filter(n=>!isNaN(n));
+    await call("admin_settings_save",{p_interval:Number($("si").value),p_window:Number($("sw").value),p_remind:arr,p_nc2:Number($("s2").value)});
+    ls("adm:url",$("su").value.trim()); await reload(); toast("Đã lưu");
+  };
+  $("su").onchange = e => { ls("adm:url", e.target.value.trim()); toast("Đã lưu địa chỉ"); };
+  $("sm").onclick = ()=>{ const o={}; $("view").querySelectorAll("[data-msg]").forEach(t=>o[t.dataset.msg]=t.value); ls("adm:msg",o); toast("Đã lưu mẫu tin nhắn"); };
+}
+
+/* =========================================================
+   ĐĂNG NHẬP
+   ========================================================= */
+function loginView(msg){
+  app.innerHTML = `<div class="login card"><h2>Quản lý khảo sát người cứu hộ</h2>
+    <p class="small muted">Chỉ email đã được cấp quyền mới xem được dữ liệu.</p>
+    <input id="le" type="email" placeholder="Email" autocomplete="username"><input id="lp" type="password" placeholder="Mật khẩu" autocomplete="current-password">
+    <div class="err" id="lr">${esc(msg||"")}</div>
+    <div class="row"><button class="btn" id="li">Đăng nhập</button><button class="btn sec" id="lu">Tạo tài khoản lần đầu</button></div>
+    ${CONFIG.SHOW_DEMO?`<hr style="border:none;border-top:1px solid var(--line);margin:14px 0"><button class="btn sec" id="ld" style="width:100%">Xem thử với dữ liệu mẫu</button>`:""}</div>`;
+  const creds = () => ({email:$("le").value.trim(), password:$("lp").value});
+  $("li").onclick = async ()=>{
+    if (!S.sb) return loginView("Không tải được thư viện đăng nhập.");
+    const {error} = await S.sb.auth.signInWithPassword(creds());
+    if (error) return $("lr").textContent = "Không đăng nhập được: " + error.message;
+    afterLogin();
+  };
+  $("lu").onclick = async ()=>{
+    if (!S.sb) return loginView("Không tải được thư viện đăng nhập.");
+    const {error} = await S.sb.auth.signUp(creds());
+    $("lr").textContent = error ? error.message : "Đã tạo tài khoản. Mở email để xác nhận, rồi quay lại đăng nhập.";
+  };
+  if ($("ld")) $("ld").onclick = ()=>{
+    S.demo = true; S.data = demoData();
+    S.data.participants.forEach((p,i)=>{ if (i%6===5) return; plan(p).forEach(x=>(x.touches||[]).forEach(t=>{ if (t.date < add(TODAY(),-1)) p.reminders.push({wave:x.w, kind:t.kind, at:t.date.toISOString()}); })); });
+    render();
+  };
+}
+async function afterLogin(){
+  try { await reload(); liveStart(); }
+  catch(e){ loginView(/not_admin/.test(e.message) ? "Email này chưa được cấp quyền quản lý." : "Không kết nối được máy chủ: " + e.message); }
+}
+
+/* =========================================================
+   DỮ LIỆU MẪU (chỉ để xem thử)
+   ========================================================= */
+function demoData(){
+  const t = TODAY(), iso = d => new Date(d).toISOString(), P = [];
+  const mk = (code, contact, t1ago, t2ago, extra={}) => {
+    const sessions = [];
+    if (t1ago != null) sessions.push({wave:1, status:"completed", started_at:iso(add(t,-t1ago)), completed_at:iso(add(t,-t1ago))});
+    if (t2ago != null) sessions.push({wave:2, status:"completed", started_at:iso(add(t,-t2ago)), completed_at:iso(add(t,-t2ago))});
+    P.push({code, study:"NC3", is_test:false, note:"", created_at:iso(add(t,-(t1ago??3)-1)), withdrawn_at:null, contact, followup: P.length%3===0, sessions, reminders:[], ...extra});
+  };
+  for (let i=0;i<26;i++) mk("NC3-"+["K7Q2XM","H3LX54","A2ZMYB","P8RT2W","M4NV7C","Q9WE3D","T2YU6F","B5GH8J","R7KL2N","W3ZX9P","E6CV4R","U8BN2S","Y4MQ7T","G2HJ5V","D9FK3X","S5LP8Z","N7QW2A","V3ER6B","J8TY4C","F2UI9D","C6OP3E","X4AS7G","Z9DF2H","L3GH6K","H8JK4M","K2LZ9Q"][i],
+    "09"+String(10000000+i*3713).slice(0,8), 40+i*3, i%4===0? (i<8? 0+i : null) : null);
+  mk("NC3-WW7R3T", null, 5, null);
+  mk("NC3-AA4D8F", "0912 000 111", null, null);
+  P[3].sessions.push({wave:2,status:"started",started_at:iso(add(t,-1)),completed_at:null});
+  P[5].reminders.push({wave:2,kind:"before",at:iso(add(t,-2))});
+  P.push({...P[1], code:"NC3-DUP001", contact:P[1].contact, sessions:[], reminders:[]});
+  /* NC3: gắn đội và câu trả lời mẫu */
+  const forces = [["volunteer"],["volunteer"],["state"],["professional"],["volunteer"],["militia"],["volunteer","state"],["volunteer"],["other"]];
+  P.forEach((p,i)=>{ p.team = ["D01","D02","D03","D04",null][i%5]; p.sample = {}; p.subgroup = null; p.label = null;
+    p.info = {"consent.waves":"yes", "info.force":forces[i%forces.length], "anchor.q1": i%3?"one":"mixed", "anchor.impact": i%3 ? (i%4?["none"]:["family"]) : undefined};
+    if (p.info["info.force"][0]==="other") p.info["info.force_other"] = "Cấp cứu 115"; });
+  /* NC1: sàng lọc */
+  const s1 = (label, sub, ok, extra={}) => { const code = "NC1-"+label+"X7Q"; P.push({code, study:"NC1", label, subgroup:sub, is_test:false, note:"", created_at:iso(add(t,-30)), withdrawn_at:null, contact:"09"+(81000000+P.length*977), followup:false, reminders:[],
+      sessions: extra.web ? [{wave:1,status:"completed",started_at:iso(add(t,-5)),completed_at:iso(add(t,-5))}] : [],
+      info: extra.web ? {"info.age":41,"info.gender":"nam","info.years":8,"info.recoveries":"11-50","info.last_recovery":"1-6m","info.force":["volunteer"],"info.jobtype":["drowning"]} : {},
+      sample: ok ? {screen_date:ymd(add(t,-35)), age:"Có", years2:"Có", body:"Có", last1m:"Có", vol:"Có", screen_done:true, ...extra.s} : {screen_date:ymd(add(t,-33)), age:"Có", years2:"Không", body:"Có", last1m:"Có", vol:"Có"} }); };
+  s1("P01","chinh",true,{web:true, s:{region:"Bắc", mainexp:"Đuối nước", gender:"Nam", rband:"10–50", dual:"Không", mode:"Trực tiếp", pv1:"2027-03-10", pv2:"2027-03-24", st1:"Xong PV2"}});
+  s1("P02","chinh",true,{s:{region:"Trung", mainexp:"Đuối nước", yband:"6–10", gender:"Nam", aband:"30–44", rband:">50", dual:"Có", mode:"Video Zalo", pv1:"2027-03-18", st1:"Xong PV1"}});
+  s1("P03","chinh",true,{s:{region:"Trung", mainexp:"Lũ lụt", yband:">10", gender:"Nữ", aband:"45–60", rband:"<10", mode:"Trực tiếp", st1:"Đã hẹn PV1"}});
+  s1("W01","cho",true,{s:{region:"Nam"}});
+  s1("TH1","thu",true,{s:{pv1:"2027-02-20", mode:"Trực tiếp"}});
+  s1("P04","chinh",false);
+  /* NC2: phỏng vấn nhận thức, điền thử, test-retest */
+  const c2 = (label, sm) => P.push({code:"NC2-"+label+"K9", study:"NC2", label, subgroup:"pvnt", is_test:false, note:"", created_at:iso(add(t,-20)), withdrawn_at:null, contact:"09"+(82000000+P.length*311), followup:false, reminders:[], sessions:[], info:{}, sample:sm});
+  c2("C01",{round:"1", force:"1 Tình nguyện", edu:"THPT", region:"Trung", aband:"30–44", yband:"6–10", nc1:"Không", mode:"Video Zalo", date:"2027-07-20", misread:3});
+  c2("C02",{round:"1", force:"2 Vũ trang có biên chế", edu:"Trên THPT", region:"Bắc", aband:"18–29", yband:"2–5", mode:"Trực tiếp", date:"2027-07-22", misread:1});
+  P[P.length-1].contact = P.find(x=>x.label==="P02").contact;
+  for (let i=0;i<14;i++) { const g = i<6 ? "dt" : "rt"; const ss = [{wave:1,status:"completed",started_at:iso(add(t,-20+i)),completed_at:iso(add(t,-20+i))}];
+    if (g==="rt" && i%2) ss.push({wave:2,status:"completed",started_at:iso(add(t,-3)),completed_at:iso(add(t,-3))});
+    P.push({code:"NC2-"+(100000+i*7919).toString(36).toUpperCase().slice(0,6), study:"NC2", subgroup:g, label:null, is_test:false, note:"tạo tự động từ link chung", created_at:iso(add(t,-21+i)), withdrawn_at:null,
+      contact: g==="rt" ? "09"+(83000000+i*101) : null, followup:false, reminders:[], sessions:ss, sample:{}, info:{"info.age":25+i*2, "info.years":1+i, "info.force":[["volunteer"],["state"],["volunteer"],["professional"]][i%4], ...(i===7?{"retest.recovery_2w":"yes"}:{})}}); }
+  /* người dừng ở phần sàng lọc */
+  [["NC3","D02",{"info.age":45,"info.years":0.3}],["NC3","D01",{"info.age":38,"info.years":4,"info.treatment":"yes","info.ptsd_tx":"yes"}],["NC3","D03",{"info.age":29,"info.years":2,"info.prior":"yes"}],["NC2",null,{"info.age":66,"info.years":10}]].forEach(([st,team,info],i)=>
+    P.push({code:st+"-INEL0"+i, study:st, team, subgroup: st==="NC2"?"rt":null, label:null, is_test:false, note:"tạo tự động từ link chung", created_at:iso(add(t,-4)), withdrawn_at:null, contact:null, followup:false, reminders:[], sample:{}, info,
+      sessions:[{wave:1,status:"ineligible",started_at:iso(add(t,-4)),completed_at:iso(add(t,-4))}]}));
+  const teams = [{code:"D01",region:"Trung",team_type:"Hỗn hợp",main_force:"3 Chuyên trách có lương",work_type:"Cứu hộ bờ biển",contacted:45,eligible:40,permit:"Đã có",liaison:"L01",note:"",is_test:false},
+    {code:"D02",region:"Bắc",team_type:"Tình nguyện",main_force:"1 Tình nguyện",work_type:"Vớt đuối nước",contacted:70,eligible:60,permit:"Không cần",liaison:"L02",note:"",is_test:false},
+    {code:"D03",region:"Nam",team_type:"Vũ trang",main_force:"2 Vũ trang có biên chế",work_type:"Ứng phó thiên tai",contacted:90,eligible:80,permit:"Đang xin",liaison:"L03",note:"",is_test:false},
+    {code:"D04",region:"Trung",team_type:"Tình nguyện",main_force:"1 Tình nguyện",work_type:"Ứng phó thiên tai",contacted:40,eligible:35,permit:"Không cần",liaison:"L04",note:"",is_test:false}];
+  return {teams, settings:{interval_days:56, window_days:14, remind_days:[0,-11], nc2_retest_days:14}, participants:P,
+    alerts:[{id:1, code:P[2].code, kind:"phq9_item9", detail:{value:1, wave:1}, created_at:iso(add(t,-1)), handled_at:null}],
+    tasks:[{id:1,title:"Gửi thư cảm ơn đội trưởng đội cứu hộ A",due_date:ymd(add(t,2)),done:false},{id:2,title:"In lại thông tin hỗ trợ Phụ lục 5D",due_date:ymd(add(t,-1)),done:false}]};
+}
+let demoTaskId = 10;
+function demoCall(fn, a){
+  const D = S.data, P = D.participants;
+  if (fn==="admin_dashboard") return D;
+  if (fn==="admin_log_reminder") { P.find(p=>p.code===a.p_code).reminders.push({wave:a.p_wave,kind:a.p_kind,at:new Date().toISOString()}); return null; }
+  if (fn==="admin_sample_save") { const p=P.find(x=>x.code===a.p_code); Object.assign(p,{label:a.p_label||null, subgroup:a.p_subgroup||null, team:(D.teams.find(t=>t.code===(a.p_team||"").toUpperCase())||{}).code||null, sample:a.p_sample||{}, force_override:a.p_force||null}); return null; }
+  if (fn==="admin_team_save") { const t=D.teams.find(x=>x.code===a.p.code); if (t) Object.assign(t,a.p,{eligible:a.p.eligible===""?null:Number(a.p.eligible), contacted:a.p.contacted===""?null:Number(a.p.contacted)}); else D.teams.push({...a.p, eligible:a.p.eligible===""?null:Number(a.p.eligible), contacted:a.p.contacted===""?null:Number(a.p.contacted)}); D.teams.sort((x,y)=>x.code.localeCompare(y.code)); return null; }
+  if (fn==="admin_team_delete") { D.teams=D.teams.filter(t=>t.code!==a.p_code); P.forEach(p=>{ if(p.team===a.p_code) p.team=null; }); return null; }
+  if (fn==="admin_add_participant") { const code=a.p_study+"-"+Math.random().toString(36).slice(2,8).toUpperCase(); P.push({code,study:a.p_study,is_test:a.p_test,note:a.p_note,created_at:new Date().toISOString(),contact:a.p_contact||null,sessions:[],reminders:[],sample:{},info:{}}); return {code}; }
+  if (fn==="admin_update_participant") { const p=P.find(x=>x.code===a.p_code); p.contact=a.p_contact; p.note=a.p_note; return null; }
+  if (fn==="admin_withdraw") { const p=P.find(x=>x.code===a.p_code); p.sessions=[]; p.contact=null; p.withdrawn_at=new Date().toISOString(); return null; }
+  if (fn==="admin_task_save") { if (a.p_id==null) D.tasks.push({id:++demoTaskId,title:a.p_title,due_date:a.p_due,done:false}); else Object.assign(D.tasks.find(t=>t.id===a.p_id),{title:a.p_title,due_date:a.p_due,done:a.p_done}); return 1; }
+  if (fn==="admin_task_delete") { D.tasks = D.tasks.filter(t=>t.id!==a.p_id); return null; }
+  if (fn==="admin_alert_handle") { Object.assign(D.alerts.find(x=>x.id===a.p_id),{handled_at:new Date().toISOString(),handled_note:a.p_note}); return null; }
+  if (fn==="admin_settings_save") { Object.assign(D.settings,{interval_days:a.p_interval,window_days:a.p_window,remind_days:a.p_remind,nc2_retest_days:a.p_nc2}); return null; }
+  if (fn==="admin_export") return P.filter(p=>p.study===a.p_study).flatMap(p=>p.sessions.map(s=>({code:p.code,wave:s.wave,status:s.status,is_test:p.is_test,started_at:s.started_at,completed_at:s.completed_at,form_version:"demo",
+    answers:Object.fromEntries([...Array.from({length:20},(_,i)=>["pcl5."+(i+1),Math.floor(Math.random()*5)]),...Array.from({length:9},(_,i)=>["phq9."+(i+1),i===4&&s.wave===2?"__skipped__":Math.floor(Math.random()*4)]),["lec5.3",["B","D"]],["anchor.q1","one"]])})));
+  return null;
+}
+
+/* =========================================================
+   KHỞI ĐỘNG
+   ========================================================= */
+(async function init(){
+  try { S.sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY); } catch(e){ S.sb = null; }
+  if (S.sb) { try { const {data} = await S.sb.auth.getSession(); if (data.session) return afterLogin(); } catch(e){} }
+  loginView();
+})();
+/* =========================================================
+   TỰ LÀM MỚI VÀ THÔNG BÁO
+   Mỗi 60 giây tải lại dữ liệu. Khi có người hoàn thành, không đủ điều kiện,
+   hoặc có cảnh báo an toàn mới: hiện thông báo trên trang, kêu chuông,
+   và (nếu đã cho phép) thông báo của trình duyệt. Thông báo chỉ ghi mã.
+   ========================================================= */
+const WAVE = w => "lần " + w;
+function feedOf(d){
+  const out = [];
+  (d?.participants||[]).forEach(p => (p.sessions||[]).forEach(s => {
+    if (s.status === "completed" || s.status === "ineligible")
+      out.push({id:`${s.status}:${p.code}:${s.wave}:${s.started_at}`, kind:s.status==="completed"?"done":"inel", code:p.code, test:p.is_test,
+        at:s.completed_at||s.started_at, text: s.status==="completed" ? `${p.code} đã hoàn thành ${STUDY[p.study]||p.study}, ${WAVE(s.wave)}` : `${p.code} không đủ điều kiện (${STUDY[p.study]||p.study})`});
+  }));
+  (d?.alerts||[]).forEach(a => out.push({id:`alert:${a.id}`, kind:"alert", code:a.code, at:a.created_at,
+    text:`Cảnh báo an toàn: ${a.code} (PHQ-9 câu 9 = ${a.detail?.value ?? "?"})`}));
+  return out.sort((a,b)=> new Date(b.at) - new Date(a.at));
+}
+function seenSet(){ return new Set(ls("adm:seen") || []); }
+function unseenCount(){ if (!S.data || S.demo) return 0; const seen = seenSet(); return feedOf(S.data).filter(e=>!seen.has(e.id) && (S.showTest || !e.test)).length; }
+function markSeen(){ ls("adm:seen", feedOf(S.data).map(e=>e.id).slice(0, 3000)); document.title = "Quản lý khảo sát người cứu hộ"; }
+function setTitle(){ const n = unseenCount(); document.title = (n ? `(${n}) ` : "") + "Quản lý khảo sát người cứu hộ"; }
+function beep(urgent){
+  try { const ac = new (window.AudioContext||window.webkitAudioContext)();
+    (urgent ? [0, .25, .5] : [0]).forEach(t0 => { const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = urgent ? 880 : 660; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(.15, ac.currentTime + t0); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t0 + .2);
+      o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + .22); });
+  } catch(e){}
+}
+function sysNotify(e){
+  try { if ("Notification" in window && Notification.permission === "granted")
+    new Notification(e.kind==="alert" ? "Cảnh báo an toàn" : "Khảo sát người cứu hộ", {body:e.text, tag:e.id, requireInteraction: e.kind==="alert"}); } catch(err){}
+}
+function userBusy(){
+  const a = document.activeElement;
+  return !!document.querySelector(".modalbg") || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== "fStudy");
+}
+async function poll(manual){
+  if (!S.data || S.demo || !S.sb) return;
+  let d;
+  try { d = await call("admin_dashboard"); }
+  catch(e){ if (manual) toast("Không tải được dữ liệu: " + e.message); return; }
+  const before = new Set(feedOf(S.data).map(e=>e.id));
+  const fresh = feedOf(d).filter(e => !before.has(e.id) && (S.showTest || !e.test));
+  S.data = d; S.liveAt = new Date();
+  if (fresh.length) {
+    const urgent = fresh.some(e=>e.kind==="alert");
+    beep(urgent); fresh.slice(0,5).forEach(sysNotify);
+    toast(fresh.length === 1 ? fresh[0].text : `${fresh.length} cập nhật mới, bấm 🔔 để xem`);
+  }
+  if (userBusy()) { S.pendingRender = true; const el = $("liveAt"); if (el) el.textContent = "Có dữ liệu mới, sẽ hiện khi đóng hộp thoại"; }
+  else { S.pendingRender = false; render(); }
+  setTitle();
+  if (manual && !fresh.length) toast("Đã cập nhật, không có gì mới");
+}
+function liveStart(){
+  if (S.demo || S.liveTimer) return;
+  S.liveAt = new Date();
+  if (!ls("adm:seen")) markSeen();          /* lần đầu dùng: coi mọi thứ cũ là đã xem */
+  setTitle(); render();
+  S.liveTimer = setInterval(()=>poll(false), 60*1000);
+  document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState === "visible") poll(false); });
+  /* Vẽ lại khi người dùng đóng hộp thoại mà trong lúc đó có dữ liệu mới */
+  new MutationObserver(()=>{ if (S.pendingRender && !userBusy()) { S.pendingRender = false; render(); } }).observe(document.body, {childList:true});
+}
+function openFeed(){
+  const seen = seenSet(), list = feedOf(S.data).filter(e => S.showTest || !e.test).slice(0, 40);
+  const perm = !("Notification" in window) ? "unsupported" : Notification.permission;
+  modal(`<h2>Thông báo</h2>
+    ${perm==="default" ? `<p class="small">Bật thông báo để máy tính báo ngay cả khi bạn đang mở cửa sổ khác. Trang quản lý vẫn phải đang mở (có thể ở tab nền).</p><button class="btn sm" id="np">Bật thông báo trên máy này</button>` :
+      perm==="denied" ? `<p class="small muted">Trình duyệt đang chặn thông báo của trang này. Có thể bật lại trong phần cài đặt trang của trình duyệt.</p>` :
+      perm==="granted" ? `<p class="small muted">Thông báo của trình duyệt đã bật. Trang tự cập nhật mỗi phút.</p>` : ""}
+    <div style="max-height:55vh;overflow:auto;margin-top:8px">${list.length ? list.map(e=>`<div class="ev ${seen.has(e.id)?"":"new"}"><span class="dot ${e.kind==="alert"?"alert":e.kind==="inel"?"inel":""}"></span><div><div>${esc(e.text)}</div><div class="small muted">${fmtFull(new Date(e.at))} ${new Date(e.at).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}</div></div></div>`).join("") : `<p class="muted">Chưa có ai hoàn thành.</p>`}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn sec" data-close>Đóng</button><button class="btn" id="ms">Đánh dấu đã xem hết</button></div>`,
+    bg => {
+      const np = bg.querySelector("#np"); if (np) np.onclick = async ()=>{ await Notification.requestPermission(); bg.remove(); openFeed(); };
+      bg.querySelector("#ms").onclick = ()=>{ markSeen(); bg.remove(); render(); };
+    });
+}
+
+/* Tự đăng xuất sau 30 phút không thao tác */
+(function idleLogout(){
+  let last = Date.now();
+  ["click","keydown","scroll","touchstart"].forEach(ev => addEventListener(ev, ()=>{ last = Date.now(); }, {passive:true}));
+  setInterval(async ()=>{
+    if (S.data && !S.demo && Date.now() - last > 30*60*1000) {
+      try { if (S.sb) await S.sb.auth.signOut(); } catch(e){}
+      S.data = null; clearInterval(S.liveTimer); S.liveTimer = null; loginView(); toast("Đã tự đăng xuất sau 30 phút không thao tác");
+    }
+  }, 60*1000);
+})();
+</script>
+</body>
+</html>
