@@ -77,6 +77,61 @@ code{background:var(--gray-soft);padding:1px 5px;border-radius:5px;font-size:13p
 .ev.new{font-weight:600}
 .ev .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none;background:#2e7d32}
 .ev .dot.alert{background:#c62828}.ev .dot.inel{background:#999}
+/* ---------- NHẮC PHỎNG VẤN IPA ---------- */
+.pv .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:14px}
+.pv .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.pv .seg button{border:none;background:none;font:inherit;padding:6px 14px;cursor:pointer;color:var(--ink)}
+.pv .seg button.on{background:var(--accent);color:#fff}
+.pv .prog{flex:1;min-width:120px;height:8px;background:var(--gray-soft);border-radius:99px;overflow:hidden}
+.pv .prog i{display:block;height:100%;background:var(--accent)}
+.pv .timer{font-variant-numeric:tabular-nums;font-weight:600}
+.pv .lay{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:1000px){.pv .lay{grid-template-columns:200px minmax(0,1fr) 300px}}
+.pv .steps{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px;align-self:start}
+@media(max-width:999px){.pv .steps{display:flex;overflow-x:auto;gap:4px}.pv .st{flex:none}}
+.pv .st{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer;font-size:13px}
+.pv .st:hover{background:var(--gray-soft)}
+.pv .st.cur{background:var(--accent-soft);font-weight:600}
+.pv .st .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.pv .st.done .dot{background:var(--accent);border-color:var(--accent)}
+.pv .st.skip .dot{background:var(--gray-soft);border-color:var(--gray-soft);color:var(--muted)}
+.pv .st.opt .lbl{color:var(--muted)}
+.pv .ctitle{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.pv .ctitle h2{font-size:17px;margin:0;flex:1}
+.pv .t-pri{background:var(--accent-soft);color:var(--accent)}
+.pv .t-opt{background:var(--gray-soft);color:#4b4a45}
+.pv .t-time{background:var(--amber-soft);color:var(--amber)}
+.pv .over{background:var(--red-soft);color:var(--red)}
+.pv .main{background:#fff;border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:18px;line-height:1.5}
+.pv .main .k{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.pv .sec{margin-top:12px}
+.pv .sec h3{font-size:13px;color:var(--muted);margin:0 0 6px}
+.pv .probe{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:10px;cursor:pointer}
+.pv .probe:hover{background:var(--gray-soft)}
+.pv .probe input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--accent)}
+.pv .probe.on span{color:var(--muted);text-decoration:line-through}
+.pv ul.plain{margin:0;padding-left:20px}
+.pv ul.plain li{margin:3px 0}
+.pv .need{background:var(--accent-soft);border-radius:10px;padding:8px 12px}
+.pv .avoid{background:var(--red-soft);border-radius:10px;padding:8px 12px;color:#5c231a}
+.pv .how{background:var(--amber-soft);border-radius:10px;padding:8px 12px;color:#5d3a14}
+.pv .acts2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pv .donebox{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;background:var(--accent);color:#fff;border-radius:12px;padding:9px 14px;cursor:pointer}
+.pv .donebox input{width:20px;height:20px;accent-color:#fff}
+.pv .donebox.on{background:#1f4f4a}
+.pv .notes{align-self:start}
+@media(min-width:1000px){.pv .notes{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+.pv .notes textarea{min-height:60px}
+.pv .nb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.pv .note{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.pv .note .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.pv .note .meta{font-size:12px;color:var(--muted)}
+.pv .note.ok .tx span{color:var(--muted);text-decoration:line-through}
+.pv .note button{border:none;background:none;color:var(--muted);cursor:pointer;font:inherit;font-size:12px;padding:2px 4px}
+.pv details.ref{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin-bottom:10px}
+.pv details.ref summary{cursor:pointer;font-weight:600}
+.pv .alert{background:var(--red-soft);color:var(--red);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:8px;font-weight:500}
+.pv .score input{width:60px;text-align:center}
 </style>
 </head>
 <body>
@@ -276,7 +331,7 @@ function render(){
     <button class="btn sec sm" id="logout">${S.demo?"Thoát xem thử":"Đăng xuất"}</button>
   </header>
   <div class="tabs">
-    ${[["cal","Lịch"],["todo","Việc cần làm",tasksN],["ppl","Người tham gia"],["smp","Tuyển mẫu"],["alerts","Cảnh báo an toàn",alertsN],["export","Xuất dữ liệu"],["set","Cài đặt"]]
+    ${[["cal","Lịch"],["todo","Việc cần làm",tasksN],["ppl","Người tham gia"],["smp","Tuyển mẫu"],["alerts","Cảnh báo an toàn",alertsN],["pv","Nhắc phỏng vấn"],["export","Xuất dữ liệu"],["set","Cài đặt"]]
       .map(([k,l,n])=>`<button class="tab ${S.tab===k?"on":""}" data-tab="${k}">${l}${n?`<span class="bd">${n}</span>`:""}</button>`).join("")}
   </div>
   <div id="view"></div>`;
@@ -285,8 +340,344 @@ function render(){
   $("fTest").onchange = e => { S.showTest = e.target.checked; render(); };
   if (!S.demo) { $("refresh").onclick = ()=>poll(true); $("bell").onclick = openFeed; }
   $("logout").onclick = async ()=>{ clearInterval(S.liveTimer); S.liveTimer = null; if (!S.demo && S.sb) await S.sb.auth.signOut(); S.data=null; S.demo=false; loginView(); };
-  ({cal:viewCal, todo:viewTodo, ppl:viewPeople, smp:viewSample, alerts:viewAlerts, export:viewExport, set:viewSettings})[S.tab]();
+  ({cal:viewCal, todo:viewTodo, ppl:viewPeople, smp:viewSample, alerts:viewAlerts, pv:viewPV, export:viewExport, set:viewSettings})[S.tab]();
 }
+
+/* =========================================================
+   NHẮC PHỎNG VẤN IPA (Nghiên cứu 1)
+   Nội dung theo "Hướng dẫn phỏng vấn IPA chi tiết: Nghiên cứu 1" (4/12/2026).
+   Dấu tích, giờ và ghi chú lưu lên research.interview_notes (qua admin_pv_notes_*), kèm một bản trong localStorage.
+   ========================================================= */
+const PV_DATA = {
+L1:{name:"Lần 1 (60–90 phút)", sections:[
+ {id:"5A",t:"Mở đầu",time:"5 phút",min:5,pri:1,
+  say:"Dạ em cảm ơn anh/chị đã dành thời gian cho em ạ. Hôm nay em muốn nghe anh/chị kể về công việc cứu hộ theo cách chính anh/chị trải qua. Không có câu trả lời đúng hay sai, và anh/chị là người hiểu chuyện này nhất. Anh/chị có thể bỏ qua câu hỏi, nghỉ hoặc dừng bất cứ lúc nào. Đây không phải buổi trị liệu. Nếu thấy nặng nề quá, mình tạm dừng nhé. Em bắt đầu ghi âm được không ạ?",
+  ask:"Trên thang từ 0 đến 10, lúc này anh/chị thấy bứt rứt, khó chịu trong người ở mức nào ạ?",
+  how:["Câu \"anh/chị là người hiểu chuyện này nhất\" đặt họ vào vai chuyên gia ngay từ đầu.","Gọi video: hỏi địa chỉ nơi họ đang ngồi và số người thân (nếu họ đồng ý) trước khi bấm ghi âm."],
+  probes:[],
+  need:["Điểm khó chịu đầu buổi (ghi vào ô 0–10 bên dưới làm mốc).","Đồng ý ghi âm."],
+  avoid:[]},
+ {id:"5B",t:"Khởi động",time:"5–10 phút",min:10,pri:1,
+  ask:"Anh/chị kể em nghe anh/chị đến với công việc cứu hộ như thế nào ạ?",
+  how:["Phần này để họ quen nói và quen giọng mình, không đào sâu."],
+  probes:["Một lần đi cứu hộ thường diễn ra thế nào, từ lúc nhận tin đến lúc về nhà ạ?","Với anh/chị, làm cứu hộ là làm gì ạ?","Trong công việc cứu hộ, những tình huống nào là khó nhất với anh/chị ạ?"],
+  need:["Cách họ gọi công việc của mình (\"đi vớt\", \"đưa người về\", \"làm phúc\"...): dùng lại đúng từ đó suốt buổi.","Từng loại tình huống khó họ nêu, kể cả loại không có trong danh mục gốc (để thích nghi danh mục phơi nhiễm CIHQ)."],
+  avoid:[]},
+ {id:"5C",t:"Câu hỏi trung tâm",time:"20–30 phút",min:30,pri:1,
+  ask:"Anh/chị kể em nghe về một lần đi [dùng từ của họ] mà đến giờ anh/chị vẫn còn nghĩ đến ạ.",
+  how:["Phần quan trọng nhất, dành nhiều thời gian nhất.","Để họ tự chọn lần nào; không chọn giúp \"lần tệ nhất\".","Nếu họ kể chung nhiều lần: hỏi \"Anh/chị nhớ một lần cụ thể được không ạ?\" một lần duy nhất; vẫn kể chung thì đi theo họ và ghi chú lại.","Hỏi gợi mở theo thứ tự tự nhiên của câu chuyện."],
+  probes:["Lúc đến nơi, anh/chị thấy gì, nghe gì ạ? (mùi chỉ hỏi nếu họ nhắc tới)","Anh/chị kể em nghe lúc anh/chị làm việc đó ạ.","Lúc đó trong người anh/chị thế nào ạ?","Điều gì ở lại với anh/chị nhiều nhất từ lần đó ạ?","Mấy ngày sau thì sao ạ?"],
+  need:["Lần họ chọn, và họ chọn nhanh hay lưỡng lự (dữ liệu cho giả định 1).","Câu chuyện đi từ sự việc xuống cảm nhận và ý nghĩa của chính lần đó."],
+  avoid:["Gợi ý sẵn \"lần tệ nhất\".","Hỏi thêm chi tiết hình ảnh thi thể."]},
+ {id:"5D",t:"Ý nghĩa và vị trí của bản thân",time:"15–20 phút",min:20,pri:1,
+  ask:"Khi nghĩ lại lần đó, anh/chị tự nói gì với mình ạ?",
+  how:["Câu về người nhà, người quen bị ảnh hưởng phải hỏi chủ động, không chờ họ tự nhắc.","Chỉ hỏi về \"giá mà\" khi chính họ nói ra chữ đó."],
+  probes:["Hôm đó anh/chị ở vị trí nào, làm việc gì ạ? rồi: Ở vị trí đó, với anh/chị như thế nào ạ?","Anh/chị kể em nghe lúc chính anh/chị thấy không an toàn, nếu có ạ.","Trong những lần đi, có lần nào chính anh/chị hoặc người nhà, người quen cũng là người bị ảnh hưởng không ạ? Nếu có, anh/chị kể em nghe lần đó với anh/chị thế nào ạ.","Khi nghĩ lại, anh/chị thấy phần của mình trong chuyện đó là gì ạ?","(Chỉ khi họ tự nói \"giá mà\") Anh/chị nói 'giá mà…'. Anh/chị nói thêm về điều đó được không ạ?","Điều đó nói gì về anh/chị ạ?"],
+  need:["Vai trò của họ: người cứu hay cũng là người bị ảnh hưởng (giả định 2).","Cách họ nói về trách nhiệm, phần của mình, bằng chữ của họ."],
+  avoid:["\"Nếu một đồng đội làm đúng như anh/chị…\" (kỹ thuật tiêu chuẩn kép của CBT).","\"Điều gì nằm trong tay anh/chị, điều gì không\" (gần bánh trách nhiệm).","\"Anh có tự trách không?\", \"Tức là anh thấy tội lỗi?\""]},
+ {id:"5E",t:"Một lần hay nhiều lần",time:"5–10 phút",min:10,pri:1,
+  ask:"Khi em hỏi câu vừa rồi, trong đầu anh/chị hiện ra lần nào ạ?",
+  how:["Không nói với họ là lần 2 sẽ hỏi lại."],
+  probes:["Lần đó so với những lần khác thì thế nào ạ?","Nếu nghĩ về tất cả những lần đã đi, chúng ở trong anh/chị như thế nào ạ?","Lần đó ở lại trong anh/chị như thế nào ạ?"],
+  need:["Họ mô tả \"một lần nổi bật\" hay \"các lần hòa vào nhau\" (giả định 1).","Hình ảnh họ dùng để tả.","Ghi lần họ chọn vào mẫu chuẩn bị lần 2."],
+  avoid:["Hỏi \"vì sao\" (mời giải thích lý trí)."]},
+ {id:"5F",t:"Người khác",time:"5–10 phút",min:10,pri:0,
+  ask:"Anh/chị kể em nghe gia đình người mất, đồng đội, người xung quanh lúc đó thế nào ạ?",
+  how:["Tùy chọn, để dành thời gian cho 5G. Nếu họ tự nói nhiều về người khác, vẫn đi theo họ."],
+  probes:["Điều đó với anh/chị thế nào ạ?","Anh/chị kể em nghe lần anh/chị nói chuyện này với ai đó, hoặc lần anh/chị giữ trong lòng ạ."],
+  need:["Chỉ hỏi sâu nếu họ tự nhắc: thi thể người quen, trẻ em, người cùng làng; bị trách \"chậm\"; niềm tin vào người khác và chính quyền."],
+  avoid:["\"Anh/chị đã nói chuyện này với ai chưa?\" (câu đóng)."]},
+ {id:"5G",t:"Sống cùng những ký ức",time:"10–15 phút",min:15,pri:1,
+  ask:"Những lần cũ có quay lại với anh/chị không ạ? Nếu có, anh/chị kể em nghe chúng đến như thế nào ạ.",
+  how:["Để họ tự đưa ra sự phân biệt; mình đối chiếu với lý thuyết lúc phân tích.","Chỉ hỏi \"nghĩ nhiều\" khi họ tự dùng chữ đó."],
+  probes:["(Chỉ khi họ dùng chữ \"nghĩ nhiều\") 'Nghĩ nhiều' với anh/chị là thế nào ạ? Anh/chị kể một lần như vậy được không ạ?","Từ khi làm cứu hộ, cách anh/chị nhìn người khác và mọi thứ xung quanh có thay đổi không ạ? rồi: Anh/chị nghĩ điều gì làm anh/chị nhìn mọi thứ như vậy ạ?","Những lúc trong lòng như vậy, anh em trong đội thường gọi nó là gì ạ?"],
+  need:["Cách ký ức quay lại (nghiền ngẫm xâm nhập nằm trong tên đề tài).","Cách nhìn thế giới thay đổi ra sao (chỉ số 2b).","Cách nói tự nhiên của người cứu hộ cho hội đồng dịch (danh sách từ ngữ, hạn 31/5/2027)."],
+  avoid:["\"Giống hay khác với lúc chuyện cũ tự quay lại?\"","\"Vì công việc cho thấy đúng như thế hay vì bản thân đã thay đổi?\""]},
+ {id:"5H",t:"Kết thúc",time:"5–10 phút",min:10,pri:1,
+  ask:"Có điều gì quan trọng về chuyện này mà em chưa hỏi không ạ?",
+  ask2:"Sau khi kể những chuyện này, giờ anh/chị thấy thế nào ạ, từ 0 đến 10?",
+  say:"Khoảng 6 tháng nữa em xin được trò chuyện lần hai. Em liên hệ anh/chị qua Zalo này được không ạ? Em cảm ơn anh/chị rất nhiều vì đã tin tưởng kể cho em nghe.",
+  sayAfter:true,
+  how:["Không dừng ghi âm trước câu cảm ơn: những gì họ nói lúc \"hết giờ\" thường quan trọng. Nếu họ nói thêm sau khi tắt máy, xin phép ghi chú lại.","Đưa tờ thông tin hỗ trợ (5D)."],
+  probes:[],
+  need:["Điểm khó chịu cuối buổi. Tăng từ 3 trở lên, hoặc từ 7 trở lên: theo Phụ lục 5 trước khi kết thúc.","Đồng ý liên hệ lần 2 qua Zalo."],
+  avoid:[]}
+]},
+L2:{name:"Lần 2 (60–90 phút, khoảng 6 tháng sau)", sections:[
+ {id:"6A",t:"Đồng ý và mở đầu",time:"5 phút",min:5,pri:1,
+  say:"Đọc kịch bản xác nhận lại (Phụ lục 2B), ghi âm câu trả lời.",
+  ask:"Trên thang từ 0 đến 10, lúc này anh/chị thấy bứt rứt, khó chịu trong người ở mức nào ạ?",
+  how:["Trước buổi: đã điền mẫu chuẩn bị riêng (Phụ lục 3C) gồm lần họ chọn ở lần 1, 3–5 điểm cần đào sâu, 2–3 câu nguyên văn, 2–3 ý sự việc để kiểm tra."],
+  probes:[],
+  need:["Đồng ý tiếp tục (ghi âm).","Điểm khó chịu đầu buổi.","Lần vớt gần nhất cách ít nhất 1 tháng; nếu chưa, hẹn lại."],
+  avoid:[]},
+ {id:"6B",t:"Sáu tháng qua",time:"5–10 phút",min:10,pri:1,
+  ask:"Từ lần trước mình nói chuyện đến giờ, công việc của anh/chị thế nào ạ?",
+  how:["Hỏi phần này trước 6C để biết có sự kiện mới nào có thể thay lần cũ."],
+  probes:["Có lần nào ở lại với anh/chị trong thời gian này không ạ? Anh/chị kể em nghe được không ạ?"],
+  need:["Các lần cứu hộ mới đáng chú ý trong 6 tháng qua."],
+  avoid:["Hỏi số lần như điền phiếu; nếu cần con số, hỏi ở cuối."]},
+ {id:"6C",t:"Hỏi lại lần ám ảnh nhất",time:"10 phút",min:10,pri:1,
+  ask:"Bây giờ, khi nghĩ đến những lần anh/chị đã đi, lần nào hiện ra với anh/chị ạ?",
+  how:["TUYỆT ĐỐI không nhắc lần cũ trước khi họ tự trả lời.","Câu nhắc lần cũ chỉ dùng khi họ nêu một lần KHÁC lần 1."],
+  probes:["Lần đó ở lại trong anh/chị như thế nào ạ?","(Chỉ khi họ nêu lần khác lần 1) Lần trước anh/chị có kể về [mô tả ngắn, dùng chữ của họ]. Bây giờ lần đó với anh/chị thế nào ạ?"],
+  need:["Lần họ nêu bây giờ có trùng lần đã chọn ở lần 1 không (dữ liệu chính cho chỉ số 1b).","Nếu họ tự giải thích vì sao đổi thì ghi lại; nếu không, cách lần mới và lần cũ ở trong họ."],
+  avoid:["Hỏi \"vì sao đổi\"."]},
+ {id:"6D",t:"Nhìn lại lời đã nói",time:"15–20 phút",min:20,pri:1,
+  ask:"Lần trước anh/chị có nói: '[câu nguyên văn]'. Bây giờ nghe lại, anh/chị thấy thế nào ạ?",
+  how:["Đọc đúng nguyên văn, giọng trung tính, không nhấn chữ nào.","Dùng 2–3 câu, mỗi câu một lượt; không đọc liền một loạt."],
+  probes:["Điều đó bây giờ với anh/chị còn giống lúc đó không ạ? Khác ở chỗ nào ạ?","Anh/chị kể em nghe thêm được không ạ?"],
+  need:["Ý nghĩa của những gì họ kể lần 1 giữ nguyên hay thay đổi, và đổi ở chỗ nào."],
+  avoid:[]},
+ {id:"6E",t:"Đào sâu điểm riêng",time:"15–20 phút",min:20,pri:1,
+  ask:"Lần trước anh/chị có nhắc đến [điểm, dùng chữ của họ]. Em muốn hiểu thêm về điều đó ạ.",
+  how:["Chọn những điểm lần 1 họ nói lướt qua, có cảm xúc mạnh, hoặc có ẩn dụ."],
+  probes:[],
+  need:["Phần lần 1 chưa đi đủ sâu, xuống tới tầng ý nghĩa."],
+  avoid:[]},
+ {id:"6F",t:"Đi tiếp",time:"10 phút",min:10,pri:0,
+  ask:"Sau những lần như thế, anh/chị làm gì để đi tiếp ạ?",
+  how:["\"Điều gì giữ anh/chị lại\" thay cho \"điều gì khiến anh/chị vẫn làm\": hỏi trải nghiệm, không hỏi lý do."],
+  probes:["Với anh/chị, điều gì giữ anh/chị lại với công việc này ạ?","(Nếu họ tự nhắc thắp hương, vái, cúng, cầu siêu) Việc đó với anh/chị là gì ạ?"],
+  need:["Cách họ đi tiếp, kể cả nghi lễ nếu họ tự nhắc."],
+  avoid:[]},
+ {id:"6G",t:"Gia đình và vật kỷ niệm",time:"5–10 phút",min:10,pri:0,
+  ask:"Công việc này đi vào cuộc sống ở nhà của anh/chị thế nào ạ?",
+  how:[],
+  probes:["(Nếu họ mang theo vật hoặc ảnh) Anh/chị kể em nghe về nó được không ạ?"],
+  need:[],
+  avoid:[]},
+ {id:"6H",t:"Kiểm tra nội dung và kết thúc",time:"10 phút",min:10,pri:1,
+  say:"Từ hai lần nói chuyện, em nghe anh/chị kể là… [2–3 Ý SỰ VIỆC, dùng chữ của họ]. Em nghe như vậy có đúng không ạ? Có gì anh/chị muốn thêm hay sửa không ạ?",
+  ask:"Có điều gì anh/chị muốn nói mà em chưa hỏi không ạ?",
+  how:["Chỉ kiểm tra nội dung họ đã kể, không đưa diễn giải của mình để họ \"duyệt\"."],
+  probes:["Điểm khó chịu 0–10.","Anh/chị có muốn nhận bản tóm tắt kết quả không ạ?","Em cảm ơn anh/chị đã đồng hành cùng em suốt thời gian qua."],
+  need:["Nếu họ sửa một sự việc, ghi lại cả câu sửa.","Điểm khó chịu cuối buổi; muốn nhận tóm tắt kết quả hay không."],
+  avoid:[]}
+]}};
+
+const PV_RESP=[["Mời kể tiếp","Câu mở ngắn, không gợi nội dung","\"Rồi sao nữa ạ?\" · \"Anh/chị kể tiếp đi ạ.\""],
+["Đi xuống tầng ý nghĩa","Hỏi \"là thế nào\" về chính chữ của họ","\"'Nặng lòng' là thế nào ạ?\" · \"Lúc đó với anh/chị là gì ạ?\""],
+["Đào vào hình ảnh, ẩn dụ","Hỏi tả thêm hình ảnh đó","\"'Như cục đá trong ngực', cục đá đó thế nào ạ?\""],
+["Hỏi về cơ thể","Hỏi cảm giác trong người","\"Lúc đó trong người anh/chị thế nào ạ?\""],
+["Hỏi về thời gian","So lúc đó với bây giờ","\"Bây giờ nhớ lại thì khác lúc đó thế nào ạ?\""],
+["Xin ví dụ cụ thể","Kéo từ chung chung về một lần","\"Anh/chị nhớ một lần cụ thể được không ạ?\""],
+["Phản chiếu","Lặp lại 3–5 chữ cuối của họ, giọng lên nhẹ","\"…không cứu được?\""],
+["Tóm ngắn để kiểm tra","Tóm SỰ VIỆC họ kể, không tóm ý nghĩa","\"Em nghe là hôm đó anh/chị đến muộn khoảng 20 phút, đúng không ạ?\""],
+["Im lặng","Chờ 5–10 giây, gật đầu nhẹ","(không nói gì)"],
+["Thừa nhận cảm xúc mà không trị liệu","Một câu ngắn rồi trả quyền cho họ","\"Chuyện này không dễ kể. Mình nghỉ một chút hay anh/chị muốn kể tiếp ạ?\""]];
+const PV_AVOID=[["\"Anh không có lỗi đâu.\"","Im lặng, rồi \"Anh/chị nói thêm được không ạ?\""],
+["\"Tức là anh thấy tội lỗi?\"","\"'Nặng lòng' là thế nào ạ?\""],
+["\"Anh có tự trách không?\"","\"Khi nghĩ lại, anh/chị tự nói gì với mình ạ?\""],
+["\"Vì sao anh nghĩ vậy?\"","\"Điều đó đến với anh/chị như thế nào ạ?\""],
+["\"Nhiều người cứu hộ cũng thấy vậy.\"","Không bình luận; hỏi tiếp"],
+["\"Em hiểu mà, em cũng từng…\"","\"Em đang nghe ạ.\""],
+["Hai câu hỏi trong một lượt","Hỏi từng câu, chờ trả lời"]];
+const PV_HARD=[["Khóc, giọng nghẹn","Im lặng vài giây, đưa khăn giấy. \"Mình nghỉ một chút nhé anh/chị. Không cần vội đâu ạ.\" Rồi: \"Anh/chị muốn kể tiếp hay mình chuyển sang chuyện khác ạ?\" Để họ quyết."],
+["Hồi tưởng, như đang ở lại hiện trường","Dừng ghi âm nếu họ muốn. \"Anh/chị nhìn quanh và kể em 3 thứ đang thấy được không ạ?\", cảm nhận chân chạm đất, nhắc ngày và nơi đang ngồi. Phụ lục 5A bước 1–3; không đào thêm nội dung sang chấn."],
+["Điểm khó chịu ≥ 7, hoặc tăng ≥ 3","Tạm dừng, ổn định, hỏi lại điểm. ≤ 4 và họ muốn tiếp: tiếp, tránh chủ đề vừa rồi. ≥ 5: kết thúc buổi. Ghi phiếu 5C."],
+["Nhắc đến ý nghĩ không muốn sống","Dừng ghi âm, dùng phiếu 5B, hỏi thẳng và bình tĩnh. Báo bác sĩ hợp tác trong ngày. Không tiếp tục phỏng vấn buổi đó."],
+["Hỏi ngược: \"Em thấy anh có lỗi không?\"","\"Em không ở đây để đánh giá ạ. Em muốn hiểu anh/chị thấy thế nào.\" Rồi: \"Khi anh/chị tự hỏi câu đó, câu trả lời của anh/chị là gì ạ?\""],
+["Xin lời khuyên","\"Em hiểu anh/chị đang muốn tìm cách nhẹ lòng hơn. Hôm nay em chỉ hỏi để hiểu thôi ạ; cuối buổi em gửi anh/chị thông tin những nơi có thể giúp.\" Cuối buổi đưa 5D."],
+["Trả lời rất ngắn, \"cũng bình thường thôi\"","\"Bình thường là thế nào ạ?\" · xin một lần cụ thể · chi tiết giác quan (\"Hôm đó trời thế nào ạ?\"). Không ép."],
+["Nói chung chung (\"cứu hộ thì ai cũng thế\")","\"Còn với anh/chị thì sao ạ?\" · \"Anh/chị nhớ một lần cụ thể không ạ?\""],
+["Lan man kéo dài","Đợi hết ý, nghe 2–3 phút, rồi: \"Lúc nãy anh/chị có nói '…', em muốn quay lại chỗ đó ạ.\""],
+["Kể chi tiết thi thể rất ghê rợn","Nghe bình tĩnh, không hỏi thêm chi tiết hình ảnh. \"Thấy cảnh đó, trong anh/chị lúc ấy thế nào ạ?\""],
+["Tức giận với đội, chính quyền, gia đình nạn nhân","Không đồng tình, không phản bác. \"Anh/chị kể em nghe chuyện đó ạ.\""],
+["Kể việc có thể vi phạm pháp luật","Không hỏi thêm chi tiết. Nhắc nhẹ giới hạn bảo mật nếu cần."],
+["Người phỏng vấn xúc động mạnh","Hít thở chậm, có thể xin nghỉ 2 phút. Ghi nhật ký phản tư."],
+["Rớt cuộc gọi video lúc họ đang khó chịu","Gọi lại ngay qua Zalo và điện thoại, thử trong 15 phút; không liên lạc được và có dấu hiệu nguy cơ thì theo Phụ lục 5A. Ghi phiếu 5C."]];
+
+const PVK = "adm:pv";                       // dấu tích, giờ bắt đầu, ghi chú: chỉ lưu trên trình duyệt này
+const pv = (()=>{ try { return JSON.parse(localStorage.getItem(PVK)) || {}; } catch(e){ return {}; } })();
+pv.sess = pv.sess || "L1"; pv.code = pv.code || ""; pv.cur = pv.cur || 0; pv.m = pv.m || {};
+pv.dirty = pv.dirty || {};
+let pvSecStart = Date.now(), pvTimer = null, pvLoadedAt = 0, pvFlushT = null, pvSyncMsg = "";
+function pvLocal(){ try { localStorage.setItem(PVK, JSON.stringify(pv)); } catch(e){} }
+/* Lưu lên máy chủ (bảng research.interview_notes, chỉ tài khoản quản lý). Máy này vẫn giữ một bản để dùng khi mất mạng. */
+function pvSave(){ const k = pvKey(); if (pv.code) pv.dirty[k] = true; pvLocal(); clearTimeout(pvFlushT); pvFlushT = setTimeout(pvFlush, 1200); }
+function pvSyncShow(){ const el = $("pvSync"); if (el) el.textContent = pvSyncMsg; }
+async function pvFlush(){
+  if (S.demo || !S.sb || !S.data) return;
+  const keys = Object.keys(pv.dirty); if (!keys.length) return;
+  for (const k of keys) {
+    const [sess, code] = k.split("|"); if (!code || code === "-") { delete pv.dirty[k]; continue; }
+    try { await call("admin_pv_notes_save", {p_code:code, p_sess:sess, p_data:pv.m[k] || {}}); delete pv.dirty[k];
+      pvSyncMsg = "Đã lưu lên máy chủ lúc " + new Date().toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit"}); }
+    catch(e){ pvSyncMsg = "Chưa lưu lên máy chủ được (" + e.message + "), máy này vẫn giữ bản ghi và sẽ thử lại."; }
+  }
+  pvLocal(); pvSyncShow();
+}
+/* Gộp bản trên máy (chưa kịp lưu) với bản trên máy chủ, không để mất ghi chú nào. */
+function pvMerge(a, b){
+  a = a || {}; b = b || {}; const o = {done:{}, skip:{}, probe:{}, notes:[], general:"", t0:a.t0 || b.t0 || null};
+  ["done","skip"].forEach(f => Object.assign(o[f], b[f] || {}, a[f] || {}));
+  Object.assign(o.probe, b.probe || {}); Object.entries(a.probe || {}).forEach(([k,v]) => o.probe[k] = Object.assign({}, o.probe[k] || {}, v));
+  const seen = new Set((a.notes || []).map(n => n.at + "|" + n.text));
+  o.notes = [...(b.notes || []).filter(n => !seen.has(n.at + "|" + n.text)), ...(a.notes || [])];
+  const ga = (a.general || "").trim(), gb = (b.general || "").trim();
+  o.general = !gb || ga.includes(gb) ? (a.general || "") : !ga || gb.includes(ga) ? b.general : b.general + "\n" + a.general;
+  return o;
+}
+async function pvLoad(){
+  if (S.demo || !S.sb || !S.data) return;
+  try {
+    const rows = await call("admin_pv_notes_get");
+    (rows || []).forEach(r => { const k = r.sess + "|" + r.code; if (r.data && typeof r.data === "object") pv.m[k] = pv.dirty[k] ? pvMerge(pv.m[k], r.data) : r.data; });
+    pvLoadedAt = Date.now(); pvLocal();
+    if (Object.keys(pv.dirty).length) pvFlush(); else { pvSyncMsg = "Đã đồng bộ với máy chủ"; }
+  } catch(e){ pvSyncMsg = "Chưa tải được ghi chú từ máy chủ (" + e.message + "), đang dùng bản trên máy này."; pvLoadedAt = Date.now(); }
+  const a = document.activeElement;
+  if (S.tab === "pv" && $("pvClock") && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== "checkbox")) viewPV(); else pvSyncShow();
+}
+function pvKey(s){ return (s||pv.sess) + "|" + (pv.code || "-"); }
+function pvM(s){ const k = pvKey(s); return pv.m[k] || (pv.m[k] = {done:{}, skip:{}, probe:{}, notes:[], general:"", t0:null}); }
+function pvList(){ return PV_DATA[pv.sess].sections.filter(s=>!pv.onlyPri || s.pri); }
+function pvFmt(ms){ const t = Math.max(0, Math.floor(ms/1000)), h = Math.floor(t/3600), m = Math.floor(t/60)%60, s = t%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : String(m).padStart(2,"0")) + ":" + String(s).padStart(2,"0"); }
+function pvStamp(){ const m = pvM(); if (m.t0) return pvFmt(Date.now() - m.t0);
+  const d = new Date(); return String(d.getHours()).padStart(2,"0") + "h" + String(d.getMinutes()).padStart(2,"0"); }
+function pvCodes(){
+  const L = ((S.data && S.data.participants) || []).filter(p=>p.study==="NC1" && (S.showTest || !p.is_test));
+  return [...new Set(L.map(p=>p.label || p.code).filter(Boolean))];
+}
+function pvBlock(title, items, cls){
+  if (!items || !items.length) return "";
+  return `<div class="sec"><h3>${title}</h3><div class="${cls}"><ul class="plain">${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
+}
+function pvText(){
+  const m = pvM(), sname = PV_DATA[pv.sess].name, sec = id => { const s = PV_DATA[pv.sess].sections.find(x=>x.id===id); return s ? `${s.id} ${s.t}` : id; };
+  const ask = m.notes.filter(n=>n.k==="ask"), tr = m.notes.filter(n=>n.k==="tr");
+  const line = n => `[${n.at}] (${sec(n.sec)}) ${n.text}`;
+  return [`Mã phỏng vấn: ${pv.code || "(chưa nhập)"}`, `${sname}`, `Xuất lúc: ${new Date().toLocaleString("vi-VN")}`, "",
+    "CẦN HỎI LẠI / LÀM RÕ", ...(ask.length ? ask.map(n=>(n.ok?"[đã hỏi] ":"[chưa hỏi] ") + line(n)) : ["(không có)"]), "",
+    "GHI CHÚ ĐỂ GỠ BĂNG", ...(tr.length ? tr.map(line) : ["(không có)"]), "",
+    "GHI CHÚ CHUNG", m.general || "(không có)"].join("\n");
+}
+function pvNotesHTML(){
+  const m = pvM();
+  const item = (n, i) => `<div class="note ${n.ok?"ok":""}">${n.k==="ask"?`<input type="checkbox" class="chk" data-nok="${i}" ${n.ok?"checked":""} title="Đã hỏi lại">`:""}
+    <div class="tx"><span>${esc(n.text)}</span><div class="meta">${esc(n.at)} · ${esc(n.sec)}</div></div>
+    <button data-ned="${i}" title="Đưa về ô nhập để sửa">Sửa</button><button data-ndel="${i}" title="Xóa">Xóa</button></div>`;
+  const grp = (k, title) => { const L = m.notes.map((n,i)=>[n,i]).filter(([n])=>n.k===k); return `<div class="group">${title} (${L.length})</div>${L.map(([n,i])=>item(n,i)).join("") || `<div class="small muted">Chưa có.</div>`}`; };
+  let prev = "";
+  if (pv.sess === "L2" && pv.code) {
+    const m1 = pv.m["L1|" + pv.code];
+    if (m1 && (m1.notes.length || m1.general)) prev = `<details class="ref" style="margin-top:10px"><summary>Ghi chú lần 1 của ${esc(pv.code)}</summary>
+      ${m1.notes.map(n=>`<div class="note"><div class="tx">${n.k==="ask"?(n.ok?"Đã hỏi: ":"Chưa hỏi: "):"Gỡ băng: "}${esc(n.text)}<div class="meta">${esc(n.at)} · ${esc(n.sec)}</div></div></div>`).join("")}
+      ${m1.general?`<div class="small" style="white-space:pre-wrap;margin-top:6px">${esc(m1.general)}</div>`:""}</details>`;
+  }
+  return `<div class="card notes"><h2>Ghi chú ${pv.code?esc(pv.code):""}</h2>
+    ${pv.code ? "" : `<div class="banner">Nhập mã phỏng vấn ở trên để ghi chú gắn với mã đó.</div>`}
+    <textarea id="pvIn" placeholder="Từ muốn hỏi lại, chi tiết cần nhớ khi gỡ băng..."></textarea>
+    <div class="nb"><button class="btn sm" id="pvAsk">+ Cần hỏi lại</button><button class="btn sec sm" id="pvTr">+ Ghi để gỡ băng</button></div>
+    <div class="small muted">Mỗi ghi chú tự kèm mốc giờ và phần đang hỏi. Bấm "Bắt đầu tính giờ" lúc bật ghi âm để mốc giờ khớp băng.</div>
+    ${grp("ask","Cần hỏi lại / làm rõ")}
+    ${grp("tr","Ghi chú để gỡ băng")}
+    <div class="group">Ghi chú chung của buổi</div>
+    <textarea id="pvGen" placeholder="Bối cảnh, không khí buổi, biểu hiện không lời...">${esc(m.general||"")}</textarea>
+    <div class="nb" style="margin-top:8px"><button class="btn sec sm" id="pvCp">Sao chép ghi chú</button><button class="btn sec sm" id="pvDl">Tải file .txt</button></div>
+    <div class="small muted">Ghi chú tự lưu lên máy chủ theo mã PV, chỉ tài khoản quản lý xem được. Máy này cũng giữ một bản phòng khi mất mạng.</div>
+    <div class="small" id="pvSync" style="margin-top:4px">${esc(pvSyncMsg)}</div>
+    ${prev}</div>`;
+}
+function viewPV(){
+  if (!S.demo && Date.now() - pvLoadedAt > 60*1000) { pvLoadedAt = Date.now(); pvLoad(); }
+  const L = pvList(); if (pv.cur > L.length) pv.cur = L.length;
+  const m = pvM(), n = L.filter(s=>m.done[s.id]||m.skip[s.id]).length;
+  const codes = pvCodes();
+  const s = L[pv.cur], pm = s ? (m.probe[s.id] || {}) : {};
+  let card;
+  if (!s) card = `<div class="card"><h2>Đã đi hết các phần của ${esc(PV_DATA[pv.sess].name)}</h2>
+      <p>Trước khi tắt máy: hỏi điểm khó chịu cuối buổi, đưa tờ thông tin hỗ trợ (5D). Viết ghi chú phản tư trong 24 giờ, trước khi chép băng. Tải ghi chú .txt ở khung bên cạnh.</p>
+      <button class="btn sec" id="pvBack">Quay lại phần cuối</button></div>`;
+  else {
+    card = `<div class="card"><div class="ctitle"><h2>${esc(s.id)}. ${esc(s.t)}</h2>
+      <span class="tag ${s.pri?"t-pri":"t-opt"}">${s.pri?"Ưu tiên":"Tùy chọn"}</span><span class="tag t-time">${esc(s.time)}</span><span class="tag t-time" id="pvSecT"></span></div>`;
+    if (s.say && !s.sayAfter) card += `<div class="main"><span class="k">Nói</span>${esc(s.say)}</div>`;
+    card += `<div class="main"><span class="k">Câu hỏi chính</span>${esc(s.ask)}</div>`;
+    if (s.ask2) card += `<div class="main"><span class="k">Rồi hỏi</span>${esc(s.ask2)}</div>`;
+    if (s.say && s.sayAfter) card += `<div class="main"><span class="k">Nói</span>${esc(s.say)}</div>`;
+    card += pvBlock("Hỏi mở thế nào", s.how, "how");
+    if (s.probes.length) card += `<div class="sec"><h3>Hỏi chi tiết (gợi mở, dùng khi cần)</h3>` +
+      s.probes.map((p,i)=>`<label class="probe ${pm[i]?"on":""}"><input type="checkbox" data-pp="${i}" ${pm[i]?"checked":""}><span>${esc(p)}</span></label>`).join("") + `</div>`;
+    card += pvBlock("Cần nghe được từ câu trả lời", s.need, "need") + pvBlock("Tránh", s.avoid, "avoid");
+    card += `<div class="acts2"><label class="donebox ${m.done[s.id]?"on":""}"><input type="checkbox" id="pvDone" ${m.done[s.id]?"checked":""}> Đã hỏi xong, sang câu tiếp</label>
+      ${s.pri?"":`<button class="btn sec" id="pvSkip">Bỏ qua phần này</button>`}<span style="flex:1"></span>
+      <button class="btn sec sm" id="pvPrev" ${pv.cur===0?"disabled":""}>← Trước</button><button class="btn sec sm" id="pvNext">Tiếp →</button></div></div>`;
+  }
+  $("view").innerHTML = `<div class="pv">
+    <div class="bar">
+      <div class="seg">${["L1","L2"].map(k=>`<button data-pvs="${k}" class="${pv.sess===k?"on":""}">${k==="L1"?"Lần 1":"Lần 2"}</button>`).join("")}</div>
+      <input id="pvCode" list="pvCodes" placeholder="Mã PV (vd P01)" size="10" maxlength="20" value="${esc(pv.code)}">
+      <datalist id="pvCodes">${codes.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+      <label class="small row" style="gap:4px"><input type="checkbox" id="pvPri" ${pv.onlyPri?"checked":""}> Chỉ câu ưu tiên</label>
+      <span class="small">${n}/${L.length} phần</span><div class="prog"><i style="width:${L.length?100*n/L.length:0}%"></i></div>
+      <span class="timer" id="pvClock">${m.t0?pvFmt(Date.now()-m.t0):"00:00"}</span>
+      <button class="btn sec sm" id="pvClk">${m.t0?"Dừng tính giờ":"Bắt đầu tính giờ"}</button>
+      <button class="btn sec sm" id="pvReset">Xóa dấu tích</button>
+    </div>
+    <div class="lay">
+      <nav class="steps">${L.map((x,i)=>`<div class="st ${i===pv.cur?"cur":""} ${m.done[x.id]?"done":""} ${m.skip[x.id]?"skip":""} ${x.pri?"":"opt"}" data-pvi="${i}"><span class="dot">${m.done[x.id]?"✓":m.skip[x.id]?"–":""}</span><span class="lbl">${esc(x.id)} · ${esc(x.t)}</span></div>`).join("")}</nav>
+      <div>${card}
+        <details class="ref"><summary>Điểm khó chịu 0–10 (không lưu)</summary>
+          <div class="row score" style="margin-top:8px">Đầu buổi <input id="pvS1" inputmode="numeric" maxlength="2" value="${esc(S.pvS1||"")}"> Cuối buổi <input id="pvS2" inputmode="numeric" maxlength="2" value="${esc(S.pvS2||"")}"></div><div id="pvSA"></div></details>
+        <details class="ref"><summary>Cách phản hồi để đi sâu</summary>${tbl(["Mục đích","Cách làm","Ví dụ"], PV_RESP.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
+        <details class="ref"><summary>Không nên nói</summary>${tbl(["Câu không nên","Thay bằng"], PV_AVOID.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
+        <details class="ref"><summary>Tình huống khó và an toàn</summary><p class="small muted">An toàn của người tham gia đứng trước dữ liệu. Phân vân giữa hỏi tiếp và dừng lại thì dừng lại.</p>${tbl(["Tình huống","Phản hồi"], PV_HARD.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
+        <p class="small muted">Theo "Hướng dẫn phỏng vấn IPA chi tiết: Nghiên cứu 1" (4/12/2026). Phím tắt khi không gõ chữ: ← câu trước, → câu tiếp.</p>
+      </div>
+      ${pvNotesHTML()}
+    </div></div>`;
+  const go = () => { pvSecStart = Date.now(); pvLocal(); viewPV(); };
+  const V = $("view");
+  V.querySelectorAll("[data-pvs]").forEach(b=>b.onclick=()=>{ pv.sess = b.dataset.pvs; pv.cur = 0; go(); });
+  $("pvCode").onchange = e => { pv.code = e.target.value.trim().toUpperCase().replace(/[^A-Z0-9_.-]/g,""); pv.cur = 0; go(); };
+  $("pvPri").onchange = e => { pv.onlyPri = e.target.checked; pv.cur = 0; go(); };
+  $("pvClk").onclick = () => { const mm = pvM(); mm.t0 = mm.t0 ? null : Date.now(); pvSave(); go(); };
+  $("pvReset").onclick = () => confirmBox(`Xóa dấu tích và giờ của ${pv.code||"buổi chưa có mã"} (${PV_DATA[pv.sess].name})? Ghi chú vẫn giữ.`, "Xóa dấu tích", ()=>{ const mm = pvM(); mm.done = {}; mm.skip = {}; mm.probe = {}; mm.t0 = null; pv.cur = 0; pvSave(); go(); });
+  V.querySelectorAll("[data-pvi]").forEach(b=>b.onclick=()=>{ pv.cur = +b.dataset.pvi; go(); });
+  if ($("pvBack")) $("pvBack").onclick = () => { pv.cur = L.length - 1; go(); };
+  if (s) {
+    V.querySelectorAll("[data-pp]").forEach(cb=>cb.onchange=()=>{ const mm = pvM(); (mm.probe[s.id] || (mm.probe[s.id] = {}))[cb.dataset.pp] = cb.checked; cb.parentElement.classList.toggle("on", cb.checked); pvSave(); });
+    $("pvDone").onchange = e => { const mm = pvM(); mm.done[s.id] = e.target.checked; if (e.target.checked) delete mm.skip[s.id]; pvSave(); if (e.target.checked) setTimeout(()=>{ pv.cur++; go(); }, 300); else go(); };
+    if ($("pvSkip")) $("pvSkip").onclick = () => { const mm = pvM(); mm.skip[s.id] = true; delete mm.done[s.id]; pvSave(); pv.cur++; go(); };
+    $("pvPrev").onclick = () => { if (pv.cur > 0) { pv.cur--; go(); } };
+    $("pvNext").onclick = () => { pv.cur++; go(); };
+  }
+  const score = () => { S.pvS1 = $("pvS1").value; S.pvS2 = $("pvS2").value; const a = parseInt(S.pvS1,10), b = parseInt(S.pvS2,10); let t = "";
+    if (!isNaN(b) && (b >= 7 || (!isNaN(a) && b - a >= 3))) t = "Điểm cuối từ 7 trở lên hoặc tăng từ 3 trở lên: theo Phụ lục 5 trước khi kết thúc, ghi phiếu 5C.";
+    else if (!isNaN(a) && a >= 7) t = "Điểm đầu buổi từ 7 trở lên: cân nhắc tạm dừng và ổn định trước khi bắt đầu.";
+    $("pvSA").innerHTML = t ? `<div class="alert">${esc(t)}</div>` : ""; };
+  $("pvS1").oninput = score; $("pvS2").oninput = score; score();
+  /* ghi chú */
+  const curSec = s ? s.id : (L[L.length-1] || {}).id || "";
+  const addNote = k => { const t = $("pvIn").value.trim(); if (!t) { $("pvIn").focus(); return; }
+    pvM().notes.push({k, text:t, at:pvStamp(), sec:curSec, ok:false}); pvSave(); viewPV(); setTimeout(()=>$("pvIn") && $("pvIn").focus(), 0); };
+  $("pvAsk").onclick = () => addNote("ask"); $("pvTr").onclick = () => addNote("tr");
+  $("pvIn").onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addNote("tr"); } };
+  V.querySelectorAll("[data-nok]").forEach(cb=>cb.onchange=()=>{ pvM().notes[+cb.dataset.nok].ok = cb.checked; pvSave(); viewPV(); });
+  V.querySelectorAll("[data-ndel]").forEach(b=>b.onclick=()=>{ pvM().notes.splice(+b.dataset.ndel, 1); pvSave(); viewPV(); });
+  V.querySelectorAll("[data-ned]").forEach(b=>b.onclick=()=>{ const n = pvM().notes.splice(+b.dataset.ned, 1)[0]; pvSave(); viewPV(); $("pvIn").value = n.text; $("pvIn").focus(); });
+  $("pvGen").oninput = e => { pvM().general = e.target.value; pvSave(); };
+  $("pvCp").onclick = () => copy(pvText(), "Đã sao chép ghi chú");
+  $("pvDl").onclick = () => download(`${pv.code || "chua-co-ma"}_${pv.sess==="L1"?"lan1":"lan2"}_ghichu.txt`, new Blob(["﻿" + pvText()], {type:"text/plain;charset=utf-8"}));
+  /* đồng hồ */
+  clearInterval(pvTimer);
+  pvTimer = setInterval(()=>{
+    if (Object.keys(pv.dirty).length && Date.now() % 30000 < 1000) pvFlush();
+    if (S.tab !== "pv" || !$("pvClock")) { clearInterval(pvTimer); if (Object.keys(pv.dirty).length) pvFlush(); return; }
+    const mm = pvM(); if (mm.t0) $("pvClock").textContent = pvFmt(Date.now() - mm.t0);
+    const el = $("pvSecT"), cs = pvList()[pv.cur];
+    if (el && cs) { const ms = Date.now() - pvSecStart; el.textContent = "Phần này " + pvFmt(ms); el.classList.toggle("over", ms > cs.min*60000); }
+  }, 1000);
+}
+document.addEventListener("keydown", e => {
+  if (S.tab !== "pv" || !$("pvClock") || document.querySelector(".modalbg")) return;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox") return;
+  if (e.key === "ArrowRight") { pv.cur = Math.min(pv.cur + 1, pvList().length); pvSecStart = Date.now(); pvLocal(); viewPV(); }
+  if (e.key === "ArrowLeft" && pv.cur > 0) { pv.cur--; pvSecStart = Date.now(); pvLocal(); viewPV(); }
+});
 
 /* ---------- LỊCH ---------- */
 function viewCal(){
@@ -1082,12 +1473,12 @@ async function poll(manual){
   const before = new Set(feedOf(S.data).map(e=>e.id));
   const fresh = feedOf(d).filter(e => !before.has(e.id) && (S.showTest || !e.test));
   S.data = d; S.liveAt = new Date();
-  if (fresh.length) {
+  if (fresh.length && S.tab !== "pv") {   /* đang phỏng vấn: không kêu chuông, không vẽ lại */
     const urgent = fresh.some(e=>e.kind==="alert");
     beep(urgent); fresh.slice(0,5).forEach(sysNotify);
     toast(fresh.length === 1 ? fresh[0].text : `${fresh.length} cập nhật mới, bấm 🔔 để xem`);
   }
-  if (userBusy()) { S.pendingRender = true; const el = $("liveAt"); if (el) el.textContent = "Có dữ liệu mới, sẽ hiện khi đóng hộp thoại"; }
+  if (userBusy() || S.tab === "pv") { S.pendingRender = S.tab !== "pv"; const el = $("liveAt"); if (el) el.textContent = S.tab === "pv" ? "Có dữ liệu mới, sẽ hiện khi đổi tab" : "Có dữ liệu mới, sẽ hiện khi đóng hộp thoại"; }
   else { S.pendingRender = false; render(); }
   setTitle();
   if (manual && !fresh.length) toast("Đã cập nhật, không có gì mới");
@@ -1122,7 +1513,7 @@ function openFeed(){
   let last = Date.now();
   ["click","keydown","scroll","touchstart"].forEach(ev => addEventListener(ev, ()=>{ last = Date.now(); }, {passive:true}));
   setInterval(async ()=>{
-    if (S.data && !S.demo && Date.now() - last > 30*60*1000) {
+    if (S.data && !S.demo && Date.now() - last > (S.tab === "pv" ? 3*60 : 30)*60*1000) {   /* tab phỏng vấn: 3 giờ, tránh tự đăng xuất giữa buổi */
       try { if (S.sb) await S.sb.auth.signOut(); } catch(e){}
       S.data = null; clearInterval(S.liveTimer); S.liveTimer = null; loginView(); toast("Đã tự đăng xuất sau 30 phút không thao tác");
     }
