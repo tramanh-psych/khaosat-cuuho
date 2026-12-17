@@ -114,6 +114,12 @@ code{background:var(--gray-soft);padding:1px 5px;border-radius:5px;font-size:13p
 .pv ul.plain li{margin:3px 0}
 .pv .need{background:var(--accent-soft);border-radius:10px;padding:8px 12px}
 .pv .avoid{background:var(--red-soft);border-radius:10px;padding:8px 12px;color:#5c231a}
+.pv .scr{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:4px 12px}
+.pv .scr .r{padding:6px 0;border-bottom:1px solid var(--gray-soft)}
+.pv .scr .r:last-child{border-bottom:none}
+.pv .scr .w{font-size:12px;font-weight:600;color:var(--muted)}
+.pv .scr .l{font-size:15px}
+.pv .quick{font-size:12px;color:#5c231a;background:var(--red-soft);border-radius:8px;padding:5px 10px;margin:6px 0}
 .pv .how{background:var(--amber-soft);border-radius:10px;padding:8px 12px;color:#5d3a14}
 .pv .acts2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .pv .donebox{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;background:var(--accent);color:#fff;border-radius:12px;padding:9px 14px;cursor:pointer}
@@ -362,13 +368,13 @@ L1:{name:"Lần 1 (60–90 phút)", sections:[
   how:["Phần này để họ quen nói và quen giọng mình, không đào sâu."],
   probes:["Một lần đi cứu hộ thường diễn ra thế nào, từ lúc nhận tin đến lúc về nhà ạ?","Với anh/chị, làm cứu hộ là làm gì ạ?","Trong công việc cứu hộ, những tình huống nào là khó nhất với anh/chị ạ?"],
   need:["Cách họ gọi công việc của mình (\"đi vớt\", \"đưa người về\", \"làm phúc\"...): dùng lại đúng từ đó suốt buổi.","Từng loại tình huống khó họ nêu, kể cả loại không có trong danh mục gốc (để thích nghi danh mục phơi nhiễm CIHQ)."],
-  avoid:[]},
+  avoid:["Hỏi sâu vào một lần nặng nề ngay ở phần khởi động (để họ tự đưa tới)."]},
  {id:"5C",t:"Câu hỏi trung tâm",time:"20–30 phút",min:30,pri:1,
   ask:"Anh/chị kể em nghe về một lần đi [dùng từ của họ] mà đến giờ anh/chị vẫn còn nghĩ đến ạ.",
   how:["Phần quan trọng nhất, dành nhiều thời gian nhất.","Để họ tự chọn lần nào; không chọn giúp \"lần tệ nhất\".","Nếu họ kể chung nhiều lần: hỏi \"Anh/chị nhớ một lần cụ thể được không ạ?\" một lần duy nhất; vẫn kể chung thì đi theo họ và ghi chú lại.","Hỏi gợi mở theo thứ tự tự nhiên của câu chuyện.","Câu \"làm khác đi\" chỉ hỏi sau \"Mấy ngày sau thì sao ạ?\" và chỉ khi họ chưa tự kể. Không gọi đó là né tránh trong buổi."],
   probes:["Lúc đến nơi, anh/chị thấy gì, nghe gì ạ? (mùi chỉ hỏi nếu họ nhắc tới)","Anh/chị kể em nghe lúc anh/chị làm việc đó ạ.","Lúc đó trong người anh/chị thế nào ạ?","Điều gì ở lại với anh/chị nhiều nhất từ lần đó ạ?","Mấy ngày sau thì sao ạ?","(Mới, chỉ khi họ chưa tự kể) Sau lần đó, có việc gì hay chỗ nào anh/chị thấy mình làm khác đi không ạ? Nếu họ kể: Làm khác đi là thế nào ạ? Anh/chị kể một lần như vậy được không ạ?"],
   need:["Lần họ chọn, và họ chọn nhanh hay lưỡng lự (dữ liệu cho giả định 1).","Câu chuyện đi từ sự việc xuống cảm nhận và ý nghĩa của chính lần đó.","\"Làm khác đi\" là tránh một chỗ, một việc, một người, hay là thay đổi khác (cẩn thận hơn, đổi cách làm việc)."],
-  avoid:["Gợi ý sẵn \"lần tệ nhất\".","Hỏi thêm chi tiết hình ảnh thi thể."]},
+  avoid:["Gợi ý sẵn \"lần tệ nhất\".","Hỏi thêm chi tiết hình ảnh thi thể.","\"Lần đó chắc kinh khủng lắm\" (chấm điểm sự việc trước họ).","\"Anh/chị có sợ không?\" (câu đóng, gán cảm xúc).","\"Tại sao anh/chị lại làm vậy?\""]},
  {id:"5D",t:"Ý nghĩa và vị trí của bản thân",time:"15–20 phút",min:20,pri:1,
   ask:"Khi nghĩ lại lần đó, anh/chị tự nói gì với mình ạ?",
   how:["Câu về người nhà, người quen bị ảnh hưởng phải hỏi chủ động, không chờ họ tự nhắc.","Chỉ hỏi về \"giá mà\" khi chính họ nói ra chữ đó."],
@@ -380,13 +386,13 @@ L1:{name:"Lần 1 (60–90 phút)", sections:[
   how:["Không nói với họ là lần 2 sẽ hỏi lại."],
   probes:["Lần đó so với những lần khác thì thế nào ạ?","Nếu nghĩ về tất cả những lần đã đi, chúng ở trong anh/chị như thế nào ạ?","Lần đó ở lại trong anh/chị như thế nào ạ?"],
   need:["Họ mô tả \"một lần nổi bật\" hay \"các lần hòa vào nhau\" (giả định 1).","Hình ảnh họ dùng để tả.","Ghi lần họ chọn vào mẫu chuẩn bị lần 2."],
-  avoid:["Hỏi \"vì sao\" (mời giải thích lý trí)."]},
+  avoid:["Hỏi \"vì sao\" (mời giải thích lý trí).","\"Chắc lần đó là nặng nhất đúng không ạ?\""]},
  {id:"5F",t:"Người khác",time:"5–10 phút",min:10,pri:0,
   ask:"Anh/chị kể em nghe gia đình người mất, đồng đội, người xung quanh lúc đó thế nào ạ?",
   how:["Tùy chọn, để dành thời gian cho 5G. Nếu họ tự nói nhiều về người khác, vẫn đi theo họ.","Câu \"lần anh/chị nói chuyện này với ai đó, hoặc lần anh/chị giữ trong lòng\" đã chuyển sang 5G để không bị bỏ khi hết giờ."],
   probes:["Điều đó với anh/chị thế nào ạ?"],
   need:["Chỉ hỏi sâu nếu họ tự nhắc: thi thể người quen, trẻ em, người cùng làng; bị trách \"chậm\"; niềm tin vào người khác và chính quyền."],
-  avoid:["\"Anh/chị đã nói chuyện này với ai chưa?\" (câu đóng)."]},
+  avoid:["\"Anh/chị đã nói chuyện này với ai chưa?\" (câu đóng).","Bình luận, bênh họ: \"Gia đình họ trách anh/chị là không công bằng.\""]},
  {id:"5G",t:"Sống cùng những ký ức",time:"15–20 phút",min:20,pri:1,
   ask:"Những lần cũ có quay lại với anh/chị không ạ? Nếu có, anh/chị kể em nghe chúng đến như thế nào ạ.",
   ask2:"Lúc đó anh/chị thường làm gì ạ?",
@@ -423,13 +429,13 @@ L2:{name:"Lần 2 (60–90 phút, khoảng 6 tháng sau)", sections:[
   how:["TUYỆT ĐỐI không nhắc lần cũ trước khi họ tự trả lời.","Câu nhắc lần cũ chỉ dùng khi họ nêu một lần KHÁC lần 1."],
   probes:["Lần đó ở lại trong anh/chị như thế nào ạ?","(Chỉ khi họ nêu lần khác lần 1) Lần trước anh/chị có kể về [mô tả ngắn, dùng chữ của họ]. Bây giờ lần đó với anh/chị thế nào ạ?"],
   need:["Lần họ nêu bây giờ có trùng lần đã chọn ở lần 1 không (dữ liệu chính cho chỉ số 1b).","Nếu họ tự giải thích vì sao đổi thì ghi lại; nếu không, cách lần mới và lần cũ ở trong họ."],
-  avoid:["Hỏi \"vì sao đổi\"."]},
+  avoid:["Hỏi \"vì sao đổi\".","\"Vẫn là lần ở [nơi] đúng không ạ?\" (nhắc lần cũ trước khi họ trả lời)."]},
  {id:"6D",t:"Nhìn lại lời đã nói",time:"15–20 phút",min:20,pri:1,
   ask:"Lần trước anh/chị có nói: '[câu nguyên văn]'. Bây giờ nghe lại, anh/chị thấy thế nào ạ?",
   how:["Đọc đúng nguyên văn, giọng trung tính, không nhấn chữ nào.","Dùng 2–3 câu, mỗi câu một lượt; không đọc liền một loạt."],
   probes:["Điều đó bây giờ với anh/chị còn giống lúc đó không ạ? Khác ở chỗ nào ạ?","Anh/chị kể em nghe thêm được không ạ?"],
   need:["Ý nghĩa của những gì họ kể lần 1 giữ nguyên hay thay đổi, và đổi ở chỗ nào."],
-  avoid:[]},
+  avoid:["Nhấn giọng hay bình luận câu nguyên văn (\"Lần trước anh/chị nói nặng lắm…\")."]},
  {id:"6E",t:"Đào sâu điểm riêng",time:"15–20 phút",min:20,pri:1,
   ask:"Lần trước anh/chị có nhắc đến [điểm, dùng chữ của họ]. Em muốn hiểu thêm về điều đó ạ.",
   how:["Chọn những điểm lần 1 họ nói lướt qua, có cảm xúc mạnh, hoặc có ẩn dụ."],
@@ -441,7 +447,7 @@ L2:{name:"Lần 2 (60–90 phút, khoảng 6 tháng sau)", sections:[
   how:["Nay là phần ưu tiên, để so cách họ đối phó giữa hai lần.","Hỏi lại đúng câu \"thường làm gì\" của 5G; không nhắc câu trả lời lần 1 trước khi họ trả lời, giống quy tắc của 6C.","\"Điều gì giữ anh/chị lại\" thay cho \"điều gì khiến anh/chị vẫn làm\": hỏi trải nghiệm, không hỏi lý do."],
   probes:["Với anh/chị, điều gì giữ anh/chị lại với công việc này ạ?","Bây giờ những lúc chuyện cũ quay lại, anh/chị thường làm gì ạ? rồi: So với lần trước mình nói chuyện thì thế nào ạ?","(Nếu họ tự nhắc thắp hương, vái, cúng, cầu siêu) Việc đó với anh/chị là gì ạ?"],
   need:["Cách họ đi tiếp, kể cả nghi lễ nếu họ tự nhắc.","Cách đối phó giữ nguyên hay thay đổi sau sáu tháng."],
-  avoid:[]},
+  avoid:["\"Anh/chị đã vượt qua được chưa?\"","\"Anh/chị có cách gì để quên không?\""]},
  {id:"6G",t:"Gia đình và vật kỷ niệm",time:"5–10 phút",min:10,pri:0,
   ask:"Công việc này đi vào cuộc sống ở nhà của anh/chị thế nào ạ?",
   how:[],
@@ -454,9 +460,90 @@ L2:{name:"Lần 2 (60–90 phút, khoảng 6 tháng sau)", sections:[
   how:["Chỉ kiểm tra nội dung họ đã kể, không đưa diễn giải của mình để họ \"duyệt\"."],
   probes:["Điểm khó chịu 0–10.","Anh/chị có muốn nhận bản tóm tắt kết quả không ạ?","Em cảm ơn anh/chị đã đồng hành cùng em suốt thời gian qua."],
   need:["Nếu họ sửa một sự việc, ghi lại cả câu sửa.","Điểm khó chịu cuối buổi; muốn nhận tóm tắt kết quả hay không."],
-  avoid:[]}
+  avoid:["Tóm ý nghĩa để họ duyệt (\"Em thấy anh/chị đã chấp nhận được rồi\")."]}
 ]}};
 
+/* Từ ngữ cần tránh, gom theo nhóm (thêm 17/12/2026). */
+const PV_WORDS=[
+["Nhãn bệnh, chữ chuyên môn","PTSD, sang chấn, chấn thương tâm lý, rối loạn, triệu chứng, trầm cảm, stress, ám ảnh, hồi tưởng, nghiền ngẫm, né tránh, đè nén, tê liệt cảm xúc, chấp nhận","Đặt chuyện của họ vào khung bệnh; họ dễ trả lời theo chữ của mình thay vì trải nghiệm thật","Dùng chữ của họ, hoặc \"chuyện đó\", \"lần đó\", \"những lúc trong lòng như vậy\""],
+["Gán cảm xúc cho họ","tội lỗi, tự trách, xấu hổ, sợ, đau khổ; \"Chắc anh/chị sợ lắm\", \"Anh/chị buồn lắm đúng không\"","Mình đặt cảm xúc vào miệng họ","\"Lúc đó trong người anh/chị thế nào ạ?\" · \"Với anh/chị lúc đó là gì ạ?\""],
+["Chấm điểm sự việc trước họ","kinh khủng, khủng khiếp, ghê rợn, đáng sợ, tệ nhất, nặng nhất","Họ chọn lần và kể theo mức mình đặt ra","\"lần đó\", \"lần anh/chị vẫn còn nghĩ đến\""],
+["Khen, gán vai","anh hùng, dũng cảm, giỏi quá, mạnh mẽ, cao cả, làm phúc (nếu họ chưa dùng)","Họ khó kể phần yếu lòng, phần không như ý","Không bình luận. \"Dạ, em đang nghe ạ.\""],
+["An ủi làm đóng câu chuyện","\"Anh/chị không có lỗi đâu\", \"Chuyện qua rồi\", \"Ai làm nghề này cũng vậy\", \"Đừng nghĩ nữa\", \"Cố quên đi\", \"Phải vượt qua thôi\", \"Buông bỏ đi\", \"Số phận cả\"","Chặn câu chuyện, biến buổi phỏng vấn thành tư vấn","Im lặng vài giây, rồi \"Anh/chị nói thêm được không ạ?\""],
+["Tại sao, vì sao","\"Tại sao anh/chị làm vậy?\", \"Vì sao anh/chị nghĩ thế?\"","Nghe như bị trách; mời giải thích bằng lý trí","\"Điều đó đến với anh/chị như thế nào ạ?\" · \"Lúc đó anh/chị đang nghĩ gì ạ?\""],
+["Câu đóng có/không","\"Anh/chị có buồn không?\", \"Có ảnh hưởng gì không?\", \"Anh/chị đã nói với ai chưa?\"","Chỉ nhận được một chữ","\"Anh/chị kể em nghe…\" · \"…thế nào ạ?\""],
+["Câu dẫn, đưa sẵn đáp án","\"Có phải là…?\", \"Chắc là…\", \"…đúng không ạ?\" về cảm xúc, ý nghĩa; \"buồn hay sợ ạ?\"","Họ chọn theo gợi ý của mình","Hỏi mở, để họ tự gọi tên"],
+["Diễn giải, tóm ý nghĩa","\"Tức là…\", \"Nghĩa là anh/chị…\", \"Em hiểu là anh/chị tự trách\"","Áp cách hiểu của mình; để dành lúc phân tích","Chỉ tóm SỰ VIỆC, hoặc lặp đúng 3 đến 5 chữ cuối của họ"],
+["Đổi chữ của họ","Họ nói \"đi vớt\", mình nói \"trục vớt thi thể\"; họ nói \"người ta\", mình nói \"nạn nhân\"","Mất chữ của họ, mất dữ liệu cho phân tích và hội đồng dịch","Lặp lại đúng chữ họ dùng"],
+["Kể chuyện mình","\"Em cũng từng…\", \"Em hiểu mà\" nói nhiều lần","Kéo trọng tâm về người phỏng vấn","\"Em đang nghe ạ.\""],
+["Hai câu trong một lượt, câu dài","\"Lúc đó anh/chị thấy sao và mấy hôm sau thế nào ạ?\"","Họ chỉ trả lời vế sau","Mỗi lượt một câu ngắn, chờ trả lời"],
+["Ngắt lời, nói hộ, lấp im lặng","Nói tiếp câu họ đang tìm chữ; hỏi ngay khi họ vừa dừng","Mất đúng phần quan trọng nhất","Chờ 5 đến 10 giây, gật đầu nhẹ"],
+["Lời khuyên, kỹ thuật trị liệu","\"Anh/chị thử nghĩ khác đi\", \"Nếu đồng đội làm vậy anh/chị có trách không?\", \"Điều gì nằm trong tay anh/chị?\"","Thành buổi trị liệu, lệch mục đích nghiên cứu","Giữ vai người hỏi để hiểu; cuối buổi đưa tờ thông tin hỗ trợ"]];
+const PV_QUICK="Không nói: tại sao · PTSD, sang chấn, ám ảnh, né tránh · tội lỗi, tự trách · kinh khủng, tệ nhất · anh hùng · \"tức là…\" · \"không có lỗi đâu\". Mỗi lượt một câu. Dùng đúng chữ của họ.";
+/* Kịch bản hỏi mở rộng theo tình huống, cho từng phần (thêm 17/12/2026). [khi nào, câu nói] */
+const PV_SCRIPT={
+"5A":[["Họ lo trả lời sai","Dạ không có đúng hay sai đâu ạ. Anh/chị nhớ thế nào thì kể thế ấy là được ạ."],
+ ["Họ ngại ghi âm","Dạ anh/chị muốn em tắt lúc nào thì cứ nói em ạ. Em đọc lại phần bảo mật trong phiếu đồng ý cho anh/chị nghe nhé."],
+ ["Họ chưa hiểu thang 0 đến 10","Số 0 là không thấy khó chịu gì, số 10 là khó chịu nhiều nhất ạ. Lúc này anh/chị ở khoảng số mấy ạ?"]],
+"5B":[["Trả lời ngắn (\"bạn rủ thì đi\")","Dạ, lần đầu anh/chị đi là thế nào ạ? Anh/chị kể em nghe được không ạ?"],
+ ["Muốn nghe một lần đi bình thường","Anh/chị kể em nghe lần gần đây nhất anh/chị đi, từ lúc nhận tin ạ."],
+ ["Nhặt chữ họ gọi công việc","Anh/chị hay gọi là \"[chữ của họ]\". \"[Chữ đó]\" là làm những gì ạ?"],
+ ["Họ kể vài tình huống khó","Ngoài những lần đó, còn kiểu nào khó với anh/chị nữa không ạ?"],
+ ["Họ kể luôn một lần nặng nề","Đi theo họ: \"Dạ, anh/chị kể tiếp đi ạ.\" Sang 5C thì hỏi tiếp từ chính lần đó."]],
+"5C":[["Họ lưỡng lự chọn lần nào","Dạ lần nào hiện ra với anh/chị trước cũng được ạ."],
+ ["Mở đầu câu chuyện","Lúc nhận tin hôm đó, anh/chị đang ở đâu, làm gì ạ?"],
+ ["Đi tiếp theo thời gian","Rồi sau đó thì sao ạ? · Anh/chị kể chậm đoạn đó cho em nghe được không ạ?"],
+ ["Họ chỉ kể việc, chưa nói về mình","Lúc đó, với anh/chị thì thế nào ạ?"],
+ ["Xuống cơ thể","Lúc đó trong người anh/chị thấy thế nào ạ? Anh/chị thấy ở chỗ nào ạ?"],
+ ["Xuống ý nghĩa","Lần đó với anh/chị là gì ạ? · Điều gì ở lần đó làm anh/chị vẫn còn nghĩ đến ạ?"],
+ ["Họ dùng hình ảnh, so sánh","\"[hình ảnh của họ]\", anh/chị tả thêm cho em được không ạ?"],
+ ["Phản chiếu","Lặp lại 3 đến 5 chữ cuối của họ, giọng hơi lên: \"…không kịp?\""],
+ ["Họ dừng giữa chừng","Im lặng 5 đến 10 giây. Nếu vẫn dừng: \"Dạ, em vẫn đang nghe ạ.\""],
+ ["Họ kể chi tiết thi thể","Không hỏi thêm chi tiết đó: \"Thấy cảnh đó, trong anh/chị lúc ấy thế nào ạ?\""],
+ ["Đưa về bây giờ","Bây giờ kể lại cho em, anh/chị thấy thế nào ạ?"]],
+"5D":[["Họ nói \"không nói gì cả\"","Dạ. Những lúc nghĩ lại lần đó, trong đầu anh/chị hay hiện lên câu gì ạ?"],
+ ["Họ nói \"đáng lẽ\", \"phải chi\"","Anh/chị nói \"[đáng lẽ…]\". Anh/chị nói thêm về điều đó được không ạ?"],
+ ["Họ nói \"tại tôi\", \"lỗi tôi\"","Không trấn an. \"[Chữ của họ]\" là thế nào ạ?"],
+ ["Hỏi sâu vị trí của họ","Ở vị trí đó, anh/chị phải lo những gì ạ?"],
+ ["Xuống bản thân","Lúc đó anh/chị nghĩ gì về chính mình ạ?"],
+ ["Họ kể có người quen bị ảnh hưởng","Lần đó với anh/chị khác những lần khác ở chỗ nào ạ?"]],
+"5E":[["Nhiều lần cùng hiện ra","Lần nào hiện ra trước ạ? Rồi lần nào nữa ạ?"],
+ ["Họ dùng hình ảnh (\"như cuộn phim\")","\"Như cuộn phim\" là thế nào ạ?"],
+ ["Họ không có lần nào riêng","Dạ không có lần riêng cũng được ạ. Những lần đó ở trong anh/chị như thế nào ạ?"]],
+"5F":[["Hỏi về gia đình người mất","Lúc đó gia đình [chữ của họ] thế nào ạ? Với anh/chị thì sao ạ?"],
+ ["Họ kể bị trách","Lúc nghe câu đó, với anh/chị thế nào ạ?"],
+ ["Hỏi về đồng đội","Anh em trong đội lúc đó thế nào ạ?"],
+ ["Họ kể được cảm ơn","Lúc đó với anh/chị thế nào ạ?"]],
+"5G":[["Họ nói \"không quay lại đâu\"","Dạ. Có lúc nào anh/chị chợt nhớ tới không ạ? Nếu vẫn không thì nhận câu trả lời và đi tiếp."],
+ ["Xin một lần cụ thể","Lần gần đây nhất chuyện cũ quay lại là khi nào ạ? Anh/chị kể em nghe lần đó ạ."],
+ ["Nó đến như thế nào","Lúc nó quay lại, anh/chị đang làm gì ạ? Nó đến như thế nào, anh/chị tả cho em được không ạ?"],
+ ["Họ nói \"kệ thôi\", \"cho qua\"","\"[Chữ của họ]\" là thế nào ạ? Anh/chị kể một lần như vậy được không ạ?"],
+ ["Họ nhắc rượu, thắp hương, cúng","Việc đó với anh/chị là gì ạ?"],
+ ["Sau khi họ kể cách làm","Làm vậy rồi trong người anh/chị thế nào ạ?"]],
+"5H":[["Họ nói \"không có gì\"","Dạ. Có điều gì anh/chị muốn người khác hiểu về công việc này không ạ?"],
+ ["Họ hỏi kết quả dùng làm gì","Dạ em đọc lại phần dùng dữ liệu và bảo mật trong phiếu đồng ý cho anh/chị nghe nhé."],
+ ["Cảm ơn","Em cảm ơn anh/chị. Hôm nay anh/chị kể cho em nhiều chuyện không dễ kể."]],
+"6A":[["Họ hỏi về lần trước","Dạ, hôm nay em muốn nghe anh/chị thấy thế nào ở thời điểm bây giờ ạ."],
+ ["Lần vớt gần nhất chưa được 1 tháng","Dạ mình hẹn lại sau vài tuần nữa được không ạ?"]],
+"6B":[["Họ nói \"vẫn bình thường\"","\"Bình thường\" là thế nào ạ? Anh/chị kể em nghe một lần đi gần đây ạ."],
+ ["Hỏi lần khác lạ","Trong thời gian đó, có lần nào khác với những lần trước không ạ?"],
+ ["Ngoài công việc","Ngoài công việc, mấy tháng qua với anh/chị thế nào ạ?"]],
+"6C":[["Họ nêu đúng lần cũ","Lần đó bây giờ ở trong anh/chị như thế nào ạ?"],
+ ["Họ nêu lần mới","Lần mới đó ở trong anh/chị như thế nào ạ? Rồi mới dùng câu nhắc lần cũ."],
+ ["Không có lần nào hiện ra","Dạ không có lần nào cũng được ạ. Bây giờ những lần đã đi ở trong anh/chị như thế nào ạ?"]],
+"6D":[["Họ không nhớ đã nói vậy","Dạ không sao ạ. Bây giờ nghe câu đó, anh/chị thấy thế nào ạ?"],
+ ["Họ nói \"vẫn vậy\"","\"Vẫn vậy\" là thế nào ạ?"],
+ ["Họ nói \"khác rồi\"","Khác ở chỗ nào ạ? Anh/chị thấy khác từ lúc nào ạ?"]],
+"6E":[["Xin một lần cụ thể","Anh/chị kể em nghe một lần như vậy được không ạ?"],
+ ["Quay lại hình ảnh lần 1","Lần trước anh/chị nói \"[hình ảnh của họ]\". Bây giờ hình ảnh đó với anh/chị thế nào ạ?"],
+ ["Xuống ý nghĩa","Điều đó với anh/chị là gì ạ?"]],
+"6F":[["Họ nói \"quen rồi\"","\"Quen rồi\" là thế nào ạ? Anh/chị thấy quen từ lúc nào ạ?"],
+ ["Hỏi người ở bên","Những lúc như vậy, có ai ở bên anh/chị không ạ?"],
+ ["Sau câu \"thường làm gì\"","Làm vậy rồi trong người anh/chị thế nào ạ?"]],
+"6G":[["Ở nhà","Ở nhà, mọi người nói gì về công việc này ạ?"],
+ ["Hôm đi về","Hôm đi cứu hộ về, ở nhà thế nào ạ?"]],
+"6H":[["Họ sửa một sự việc","Dạ em ghi lại ạ. Đúng ra là thế nào ạ?"],
+ ["Họ hỏi em kết luận gì","Dạ em đang phân tích. Nếu anh/chị muốn, khi có bản tóm tắt em gửi anh/chị ạ."]]};
 const PV_RESP=[["Mời kể tiếp","Câu mở ngắn, không gợi nội dung","\"Rồi sao nữa ạ?\" · \"Anh/chị kể tiếp đi ạ.\""],
 ["Đi xuống tầng ý nghĩa","Hỏi \"là thế nào\" về chính chữ của họ","\"'Nặng lòng' là thế nào ạ?\" · \"Lúc đó với anh/chị là gì ạ?\""],
 ["Đào vào hình ảnh, ẩn dụ","Hỏi tả thêm hình ảnh đó","\"'Như cục đá trong ngực', cục đá đó thế nào ạ?\""],
@@ -466,7 +553,10 @@ const PV_RESP=[["Mời kể tiếp","Câu mở ngắn, không gợi nội dung",
 ["Phản chiếu","Lặp lại 3–5 chữ cuối của họ, giọng lên nhẹ","\"…không cứu được?\""],
 ["Tóm ngắn để kiểm tra","Tóm SỰ VIỆC họ kể, không tóm ý nghĩa","\"Em nghe là hôm đó anh/chị đến muộn khoảng 20 phút, đúng không ạ?\""],
 ["Im lặng","Chờ 5–10 giây, gật đầu nhẹ","(không nói gì)"],
-["Thừa nhận cảm xúc mà không trị liệu","Một câu ngắn rồi trả quyền cho họ","\"Chuyện này không dễ kể. Mình nghỉ một chút hay anh/chị muốn kể tiếp ạ?\""]];
+["Thừa nhận cảm xúc mà không trị liệu","Một câu ngắn rồi trả quyền cho họ","\"Chuyện này không dễ kể. Mình nghỉ một chút hay anh/chị muốn kể tiếp ạ?\""],
+["Họ tự dùng chữ chuyên môn","Hỏi nghĩa của chữ đó với họ","\"Anh/chị nói 'PTSD'. Với anh/chị, cái đó là thế nào ạ?\""],
+["Họ nói \"em biết rồi đấy\"","Trả vai người kể cho họ","\"Dạ, em muốn nghe theo cách anh/chị kể ạ.\""],
+["Quay lại chỗ đã lướt qua","Nhắc đúng chữ họ nói lúc trước","\"Lúc nãy anh/chị có nói '…', em muốn quay lại chỗ đó ạ.\""]];
 const PV_AVOID=[["\"Anh không có lỗi đâu.\"","Im lặng, rồi \"Anh/chị nói thêm được không ạ?\""],
 ["\"Tức là anh thấy tội lỗi?\"","\"'Nặng lòng' là thế nào ạ?\""],
 ["\"Anh có tự trách không?\"","\"Khi nghĩ lại, anh/chị tự nói gì với mình ạ?\""],
@@ -599,10 +689,13 @@ function viewPV(){
     card += `<div class="main"><span class="k">Câu hỏi chính</span>${esc(s.ask)}</div>`;
     if (s.ask2) card += `<div class="main"><span class="k">Rồi hỏi</span>${esc(s.ask2)}</div>`;
     if (s.say && s.sayAfter) card += `<div class="main"><span class="k">Nói</span>${esc(s.say)}</div>`;
+    card += `<div class="quick">${esc(PV_QUICK)}</div>`;
     card += pvBlock("Hỏi mở thế nào", s.how, "how");
     if (s.probes.length) card += `<div class="sec"><h3>Hỏi chi tiết (gợi mở, dùng khi cần)</h3>` +
       s.probes.map((p,i)=>`<label class="probe ${pm[i]?"on":""}"><input type="checkbox" data-pp="${i}" ${pm[i]?"checked":""}><span>${esc(p)}</span></label>`).join("") + `</div>`;
-    card += pvBlock("Cần nghe được từ câu trả lời", s.need, "need") + pvBlock("Tránh", s.avoid, "avoid");
+    const sc = PV_SCRIPT[s.id] || [];
+    if (sc.length) card += `<div class="sec"><h3>Kịch bản mở rộng (nói nguyên câu khi gặp tình huống)</h3><div class="scr">${sc.map(([w,l])=>`<div class="r"><div class="w">${esc(w)}</div><div class="l">${esc(l)}</div></div>`).join("")}</div></div>`;
+    card += pvBlock("Cần nghe được từ câu trả lời", s.need, "need") + pvBlock("Tránh nói ở phần này", s.avoid, "avoid");
     card += `<div class="acts2"><label class="donebox ${m.done[s.id]?"on":""}"><input type="checkbox" id="pvDone" ${m.done[s.id]?"checked":""}> Đã hỏi xong, sang câu tiếp</label>
       ${s.pri?"":`<button class="btn sec" id="pvSkip">Bỏ qua phần này</button>`}<span style="flex:1"></span>
       <button class="btn sec sm" id="pvPrev" ${pv.cur===0?"disabled":""}>← Trước</button><button class="btn sec sm" id="pvNext">Tiếp →</button></div></div>`;
@@ -624,9 +717,10 @@ function viewPV(){
         <details class="ref"><summary>Điểm khó chịu 0–10 (không lưu)</summary>
           <div class="row score" style="margin-top:8px">Đầu buổi <input id="pvS1" inputmode="numeric" maxlength="2" value="${esc(S.pvS1||"")}"> Cuối buổi <input id="pvS2" inputmode="numeric" maxlength="2" value="${esc(S.pvS2||"")}"></div><div id="pvSA"></div></details>
         <details class="ref"><summary>Cách phản hồi để đi sâu</summary>${tbl(["Mục đích","Cách làm","Ví dụ"], PV_RESP.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
-        <details class="ref"><summary>Không nên nói</summary>${tbl(["Câu không nên","Thay bằng"], PV_AVOID.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
+        <details class="ref"><summary>Từ ngữ cần tránh (đầy đủ)</summary>${tbl(["Nhóm","Tránh nói","Vì sao","Nói thay bằng"], PV_WORDS.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
+        <details class="ref"><summary>Không nên nói, ví dụ thay câu</summary>${tbl(["Câu không nên","Thay bằng"], PV_AVOID.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
         <details class="ref"><summary>Tình huống khó và an toàn</summary><p class="small muted">An toàn của người tham gia đứng trước dữ liệu. Phân vân giữa hỏi tiếp và dừng lại thì dừng lại.</p>${tbl(["Tình huống","Phản hồi"], PV_HARD.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
-        <p class="small muted">Theo "Hướng dẫn phỏng vấn IPA chi tiết: Nghiên cứu 1" (4/12/2026), cập nhật 17/12/2026 ở 5C, 5F, 5G, 6F. Phím tắt khi không gõ chữ: ← câu trước, → câu tiếp.</p>
+        <p class="small muted">Theo "Hướng dẫn phỏng vấn IPA chi tiết: Nghiên cứu 1" (4/12/2026), cập nhật 17/12/2026 ở 5C, 5F, 5G, 6F; thêm từ ngữ cần tránh và kịch bản mở rộng. Phím tắt khi không gõ chữ: ← câu trước, → câu tiếp.</p>
       </div>
       ${pvNotesHTML()}
     </div></div>`;
