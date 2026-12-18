@@ -1479,6 +1479,7 @@ function loginView(msg){
     <input id="le" type="email" placeholder="Email" autocomplete="username"><input id="lp" type="password" placeholder="Mật khẩu" autocomplete="current-password">
     <div class="err" id="lr">${esc(msg||"")}</div>
     <div class="row"><button class="btn" id="li">Đăng nhập</button></div>
+    <p class="small" style="margin-top:10px"><a href="#" id="lf">Quên mật khẩu hoặc đặt mật khẩu lần đầu</a></p>
     ${CONFIG.SHOW_DEMO?`<hr style="border:none;border-top:1px solid var(--line);margin:14px 0"><button class="btn sec" id="ld" style="width:100%">Xem thử với dữ liệu mẫu</button>`:""}</div>`;
   const creds = () => ({email:$("le").value.trim(), password:$("lp").value});
   $("li").onclick = async ()=>{
@@ -1487,10 +1488,61 @@ function loginView(msg){
     if (error) return $("lr").textContent = "Không đăng nhập được: " + error.message;
     afterLogin();
   };
+  $("lf").onclick = e => { e.preventDefault(); resetView($("le").value.trim()); };
   if ($("ld")) $("ld").onclick = ()=>{
     S.demo = true; S.data = demoData();
     S.data.participants.forEach((p,i)=>{ if (i%6===5) return; plan(p).forEach(x=>(x.touches||[]).forEach(t=>{ if (t.date < add(TODAY(),-1)) p.reminders.push({wave:x.w, kind:t.kind, at:t.date.toISOString()}); })); });
     render();
+  };
+}
+/* Quên mật khẩu, đặt mật khẩu lần đầu. Không có đăng ký mới: chỉ email đã có tài khoản mới nhận được link,
+   và chỉ email trong research.admins mới xem được dữ liệu sau khi đăng nhập. */
+const QL_URL = location.origin + location.pathname;
+function resetView(email, msg){
+  app.innerHTML = `<div class="login card"><h2>Đặt mật khẩu</h2>
+    <p class="small muted">Nhập email quản lý. Hệ thống gửi một link vào email đó; bấm link để tự đặt mật khẩu mới.</p>
+    <input id="re" type="email" placeholder="Email" autocomplete="username" value="${esc(email||"")}">
+    <div class="err" id="rr">${esc(msg||"")}</div>
+    <div class="row"><button class="btn" id="rs">Gửi link đặt mật khẩu</button><button class="btn sec" id="rb">Quay lại đăng nhập</button></div>
+    <details class="ref" style="margin-top:14px"><summary>Bấm link trong email mà ra trang lỗi (localhost)?</summary>
+      <p class="small">Đừng đóng trang lỗi đó. Sao chép toàn bộ địa chỉ trên thanh địa chỉ của trang lỗi (bắt đầu bằng http://localhost) rồi dán vào ô dưới. Link chỉ dùng được một lần và hết hạn sau khoảng 1 giờ.</p>
+      <textarea id="rl" rows="3" style="width:100%" placeholder="http://localhost:3000/#access_token=..."></textarea>
+      <div class="row"><button class="btn sec" id="ru">Dùng link này</button></div></details></div>`;
+  $("rb").onclick = () => loginView();
+  $("rs").onclick = async () => {
+    const em = $("re").value.trim(); if (!em) return $("rr").textContent = "Nhập email trước đã.";
+    if (!S.sb) return $("rr").textContent = "Không tải được thư viện đăng nhập.";
+    $("rs").disabled = true;
+    const {error} = await S.sb.auth.resetPasswordForEmail(em, {redirectTo: QL_URL});
+    $("rs").disabled = false;
+    $("rr").textContent = error ? ("Chưa gửi được: " + error.message + (/rate|limit/i.test(error.message) ? " (hệ thống chỉ gửi vài email mỗi giờ, thử lại sau ít phút)" : ""))
+      : "Đã gửi. Mở email, bấm link mới nhất. Nếu link mở ra trang lỗi, làm theo phần bên dưới.";
+  };
+  $("ru").onclick = async () => {
+    const raw = $("rl").value.trim(), h = new URLSearchParams((raw.split("#")[1] || raw.split("?")[1] || ""));
+    if (h.get("error_code") || h.get("error")) return $("rr").textContent = "Link này đã hết hạn hoặc đã dùng rồi. Bấm \"Gửi link đặt mật khẩu\" để nhận link mới.";
+    const at = h.get("access_token"), rt = h.get("refresh_token");
+    if (!at || !rt) return $("rr").textContent = "Không thấy mã đăng nhập trong địa chỉ này. Hãy dán cả dòng địa chỉ của trang lỗi.";
+    const {error} = await S.sb.auth.setSession({access_token:at, refresh_token:rt});
+    if (error) return $("rr").textContent = "Link không dùng được: " + error.message;
+    setPwView();
+  };
+}
+function setPwView(msg){
+  app.innerHTML = `<div class="login card"><h2>Đặt mật khẩu mới</h2>
+    <p class="small muted">Tự gõ mật khẩu mới, ít nhất 8 ký tự. Sau này đăng nhập bằng email và mật khẩu này.</p>
+    <input id="p1" type="password" placeholder="Mật khẩu mới" autocomplete="new-password"><input id="p2" type="password" placeholder="Gõ lại mật khẩu mới" autocomplete="new-password">
+    <div class="err" id="pr">${esc(msg||"")}</div>
+    <div class="row"><button class="btn" id="ps">Lưu mật khẩu</button></div></div>`;
+  $("ps").onclick = async () => {
+    const a = $("p1").value, b = $("p2").value;
+    if (a.length < 8) return $("pr").textContent = "Mật khẩu cần ít nhất 8 ký tự.";
+    if (a !== b) return $("pr").textContent = "Hai ô mật khẩu chưa giống nhau.";
+    $("ps").disabled = true;
+    const {error} = await S.sb.auth.updateUser({password:a});
+    $("ps").disabled = false;
+    if (error) return $("pr").textContent = "Chưa lưu được: " + error.message;
+    toast("Đã đặt mật khẩu mới"); afterLogin();
   };
 }
 async function afterLogin(){
@@ -1577,8 +1629,16 @@ function demoCall(fn, a){
    KHỞI ĐỘNG
    ========================================================= */
 (async function init(){
-  try { S.sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY); } catch(e){ S.sb = null; }
-  if (S.sb) { try { const {data} = await S.sb.auth.getSession(); if (data.session) return afterLogin(); } catch(e){} }
+  const h0 = new URLSearchParams(location.hash.slice(1)), recovery = h0.get("type") === "recovery", linkErr = h0.get("error_code") || h0.get("error");
+  let pwShown = false;
+  try { S.sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+    S.sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY" && !pwShown) { pwShown = true; setPwView(); } });
+  } catch(e){ S.sb = null; }
+  if (linkErr) { history.replaceState(null, "", QL_URL); return resetView("", "Link trong email đã hết hạn hoặc đã dùng rồi. Gửi link mới ở đây."); }
+  if (S.sb) { try { const {data} = await S.sb.auth.getSession();
+    if (data.session && recovery) { history.replaceState(null, "", QL_URL); if (!pwShown) { pwShown = true; setPwView(); } return; }
+    if (data.session) return afterLogin(); } catch(e){} }
+  if (pwShown) return;
   loginView();
 })();
 /* =========================================================
