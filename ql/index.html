@@ -697,6 +697,18 @@ function pvLecHTML(){
     ${PV_LEC.items.map((t,i)=>{ const a = L5.r[i+1] || []; return `<tr class="${a.length?"ok":""}"><td>${i+1}</td><td>${esc(t)}</td>${cols.map(c=>`<td><input type="checkbox" data-lec="${i+1}|${c[0]}" ${a.includes(c[0])?"checked":""} aria-label="${esc(c[1])}"></td>`).join("")}</tr>`; }).join("")}
     </table></div><label class="small muted" style="display:block;margin-top:8px">Câu 17, sự việc đó là gì (ghi ngắn)<input id="pvLecO" style="width:100%" value="${esc(L5.other||"")}"></label></div>`;
 }
+/* Ba điều ghi sau mỗi buổi (22/12/2026). Người phỏng vấn tự ghi, không hỏi người tham gia. */
+const PV_AFTER=[
+  ["\"Giá mà\"","Chuyện \"giá mà\" có phải là chuyện họ nghĩ đến nhiều nhất không?"],
+  ["Câu đáng chú ý","Có câu nào kiểu \"không đáng được vui\" hay \"phải nhớ để khỏi có lỗi\" không? (có thì ghi đúng chữ của họ)"],
+  ["Nổi bật nhất","Ở người này, điều gì nổi bật nhất: tự trách, nghĩ mãi, hay điều khác?"]];
+function pvAfterHTML(){ return `<ol class="small" style="margin:4px 0 6px;padding-left:20px">${PV_AFTER.map(x=>`<li style="margin:3px 0">${esc(x[1])}</li>`).join("")}</ol>`; }
+/* Chèn mục còn thiếu vào cuối ô, không đụng chữ đã ghi */
+function pvAfterFill(){
+  const m = pvM(), cur = m.general || "", miss = PV_AFTER.map((x,i)=>`${i+1}. ${x[0]}: `).filter(h=>!cur.includes(h.trim()));
+  if (miss.length) { m.general = (cur.trim() ? cur.replace(/\s+$/,"") + "\n\n" : "") + miss.join("\n"); pvSave(); }
+  viewPV(); const g = $("pvGen"); if (g) { g.focus(); g.scrollIntoView({block:"center"}); }
+}
 function pvNotesHTML(){
   const m = pvM();
   const item = (n, i) => `<div class="note ${n.ok?"ok":""}">${n.k==="ask"?`<input type="checkbox" class="chk" data-nok="${i}" ${n.ok?"checked":""} title="Đã hỏi lại">`:""}
@@ -718,7 +730,10 @@ function pvNotesHTML(){
     ${grp("ask","Cần hỏi lại / làm rõ")}
     ${grp("tr","Ghi chú để gỡ băng")}
     <div class="group">Ghi chú chung của buổi</div>
-    <textarea id="pvGen" placeholder="Bối cảnh, không khí buổi, biểu hiện không lời...">${esc(m.general||"")}</textarea>
+    <div class="small muted">Sau mỗi buổi, ghi thêm ba điều (tự ghi, không hỏi người tham gia):</div>
+    ${pvAfterHTML()}
+    <button class="btn sec sm" id="pvAfter" style="margin-bottom:6px">Chèn 3 mục vào ô</button>
+    <textarea id="pvGen" rows="7" placeholder="Bối cảnh, không khí buổi, biểu hiện không lời...">${esc(m.general||"")}</textarea>
     <div class="nb" style="margin-top:8px"><button class="btn sec sm" id="pvCp">Sao chép ghi chú</button><button class="btn sec sm" id="pvDl">Tải file .txt</button></div>
     <div class="small muted">Ghi chú tự lưu lên máy chủ theo mã PV, chỉ tài khoản quản lý xem được. Máy này cũng giữ một bản phòng khi mất mạng.</div>
     <div class="small" id="pvSync" style="margin-top:4px">${esc(pvSyncMsg)}</div>
@@ -733,6 +748,8 @@ function viewPV(){
   let card;
   if (!s) card = `<div class="card"><h2>Đã đi hết các phần của ${esc(PV_DATA[pv.sess].name)}</h2>
       <p>Trước khi tắt máy: hỏi điểm khó chịu cuối buổi, đưa tờ thông tin hỗ trợ (5D). Viết ghi chú phản tư trong 24 giờ, trước khi chép băng. Tải ghi chú .txt ở khung bên cạnh.</p>
+      <p><b>Ngay sau buổi, ghi ba điều vào ô "Ghi chú chung của buổi":</b></p>${pvAfterHTML()}
+      <button class="btn" id="pvAfter2">Ghi ba điều này</button>
       <button class="btn sec" id="pvBack">Quay lại phần cuối</button></div>`;
   else {
     card = `<div class="card"><div class="ctitle"><h2>${esc(s.id)}. ${esc(s.t)}</h2>
@@ -822,6 +839,7 @@ function viewPV(){
   V.querySelectorAll("[data-nok]").forEach(cb=>cb.onchange=()=>{ pvM().notes[+cb.dataset.nok].ok = cb.checked; pvSave(); viewPV(); });
   V.querySelectorAll("[data-ndel]").forEach(b=>b.onclick=()=>{ pvM().notes.splice(+b.dataset.ndel, 1); pvSave(); viewPV(); });
   V.querySelectorAll("[data-ned]").forEach(b=>b.onclick=()=>{ const n = pvM().notes.splice(+b.dataset.ned, 1)[0]; pvSave(); viewPV(); $("pvIn").value = n.text; $("pvIn").focus(); });
+  ["pvAfter","pvAfter2"].forEach(id => { const b = $(id); if (b) b.onclick = pvAfterFill; });
   $("pvGen").oninput = e => { pvM().general = e.target.value; pvSave(); };
   $("pvCp").onclick = () => copy(pvText(), "Đã sao chép ghi chú");
   $("pvDl").onclick = () => download(`${pv.code || "chua-co-ma"}_${pv.sess==="L1"?"lan1":"lan2"}_ghichu.txt`, new Blob(["﻿" + pvText()], {type:"text/plain;charset=utf-8"}));
