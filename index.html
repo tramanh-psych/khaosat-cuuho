@@ -100,7 +100,7 @@ details .body p{margin-bottom:8px}
 const CONFIG = {
   SUPABASE_URL: "https://udeerfwfecawdbhiqgwr.supabase.co",
   SUPABASE_KEY: "sb_publishable_7sl3rIPfjDEGbeg7qamW-Q_W9hfU81F",
-  FORM_VERSION: "v0.9-2026-12-23",
+  FORM_VERSION: "v0.10-2026-12-23",
   SHOW_PREVIEW: false,          // tắt (false) trước khi công bố
   SHOW_PLACEHOLDERS: true,     // màn giữ chỗ cho thang đo chưa có bản dịch
   ZALO: "0332278927",
@@ -230,8 +230,12 @@ const PENDING = {
 /* =========================================================
    CÁC KHỐI MÀN HÌNH
    ========================================================= */
+/* Câu neo T1, 3 lựa chọn (23/12/2026): one = một lần nổi bật; mixed = nhiều lần hòa lẫn; calm = hiện không lần nào nặng lòng, nên chọn lần tương đối khó khăn nhất. */
+/* calm mà bỏ qua phần mô tả: không có lần cụ thể, trả lời về công việc cứu hộ nói chung. */
+const picksOne = A => A["anchor.q1"] === "one" || A["anchor.q1"] === "calm";
+const isOneAnchor = A => A["anchor.q1"] === "one" || (A["anchor.q1"] === "calm" && A["anchor.description"] !== "__skipped__");
 function anchorPhrase(A){
-  const one = S.wave === 1 ? A["anchor.q1"] === "one" : !!S.anchorT1;
+  const one = S.wave === 1 ? isOneAnchor(A) : !!S.anchorT1;
   if (S.wave === 1) return one ? T("lần làm nhiệm vụ anh/chị vừa mô tả","the mission you have just described") : T("công việc cứu hộ nói chung","your rescue work in general");
   return one ? T("lần anh/chị đã viết ở lần khảo sát đầu","the mission you described in the first survey") : T("công việc cứu hộ nói chung","your rescue work in general");
 }
@@ -332,13 +336,15 @@ function lec5(){
 
 function anchorT1(){
   const sec = T("Lần làm nhiệm vụ đọng lại","The mission that stays with you");
-  const one = A=>A["anchor.q1"]==="one";
+  const one = isOneAnchor;
   return [
     {sec, kind:"q", type:"choice", key:"anchor.q1", randomize:true,
       prompt:T("Người làm cứu hộ thường trải qua nhiều nhiệm vụ khó khăn. Trong những lần đi cứu hộ của mình, có một lần nào đọng lại trong anh/chị nhiều nhất không?","Rescue workers often go through many difficult missions. Among your own rescue missions, is there one that stays with you most?"),
       hint:T("Xin anh/chị chỉ nghĩ đến những lần đi cứu hộ, kể cả khi trong lần đó chính anh/chị, người nhà hoặc người quen cũng bị ảnh hưởng. Chuyện khác trong đời sống riêng thì không cần kể ở đây ạ.","Please think only about rescue missions, including any in which you, your family or people you know were also affected. Other events in your private life do not need to be described here."),
-      options:[["one",T("Có, một lần nổi bật hơn cả","Yes, one time stands out above the rest")],["mixed",T("Không có lần nào nổi bật riêng; nhiều lần hòa lẫn vào nhau","No single time stands out; many times blend together")]]},
-    {sec, kind:"q", type:"textarea", key:"anchor.description", when:one,
+      options:[["one",T("Có, một lần nổi bật hơn cả","Yes, one time stands out above the rest")],["mixed",T("Có nhiều lần, hòa lẫn vào nhau, không lần nào nổi bật riêng","Several times blend together; no single time stands out")],["calm",T("Hiện giờ không có lần nào làm tôi thấy nặng lòng","No time weighs on me at present")]]},
+    {sec, kind:"intro", when:A=>A["anchor.q1"]==="calm", title:T("Cảm ơn anh/chị","Thank you"),
+      body:()=>L(T(`<p>Vậy xin anh/chị nghĩ đến <b>lần đi cứu hộ tương đối khó khăn hơn cả</b> so với những lần khác, mô tả ngắn, rồi trả lời các câu sau về lần đó.</p>`,`<p>Then please think of <b>the mission that was relatively the hardest</b> for you compared with the others, describe it briefly, and answer the following questions about that time.</p>`))},
+    {sec, kind:"q", type:"textarea", key:"anchor.description", when:picksOne,
       prompt:T("Xin anh/chị mô tả ngắn: chuyện gì đã xảy ra, và anh/chị làm nhiệm vụ gì?","Please describe briefly: what happened, and what was your task?"),
       hint:T("Không ghi tên người, tên địa phương.","Please do not write names of people or places."), placeholder:T("Viết vài câu ngắn là đủ...","A few short sentences are enough...")},
     {sec, kind:"q", type:"monthyear", key:"anchor.when", when:one, prompt:T("Lần đó xảy ra khi nào?","When did it happen?")},
@@ -352,7 +358,7 @@ function anchorT1(){
         ["attach",T("Anh/chị thấy gắn bó tình cảm với người bị nạn đến mức nào?","How emotionally connected did you feel to the victim(s)?")],
         ["threat",T("Tính mạng hoặc sự an toàn của chính anh/chị bị đe dọa đến mức nào?","How much was your own life or safety threatened?")]]
       .map(([k,t],i)=>({sec, kind:"q", type:"scale", key:"anchor."+k, count:T(`Câu ${i+1}/3`,`Item ${i+1}/3`),
-        stem:A=> A["anchor.q1"]==="one" ? T("Trong lần đó, từ 0 (không hề) đến 4 (rất nhiều):","On that occasion, from 0 (not at all) to 4 (very much):") : T("Trong công việc cứu hộ nói chung, từ 0 (không hề) đến 4 (rất nhiều):","In your rescue work in general, from 0 (not at all) to 4 (very much):"),
+        stem:A=> one(A) ? T("Trong lần đó, từ 0 (không hề) đến 4 (rất nhiều):","On that occasion, from 0 (not at all) to 4 (very much):") : T("Trong công việc cứu hộ nói chung, từ 0 (không hề) đến 4 (rất nhiều):","In your rescue work in general, from 0 (not at all) to 4 (very much):"),
         prompt:t, options:ANCHOR_SCALE.map((o,j)=>[j,o])})),
     {sec, kind:"q", type:"multi", key:"anchor.impact", exclusive:"none", when:one,
       prompt:T("Trong lần đó, chính anh/chị hoặc gia đình anh/chị có bị ảnh hưởng trực tiếp không?","On that occasion, were you or your family directly affected?"), hint:T("Chọn tất cả ý đúng.","Choose all that apply."),
@@ -363,7 +369,7 @@ function anchorT1(){
 function anchorLater(){
   const sec = T("Lần làm nhiệm vụ đọng lại","The mission that stays with you");
   return [
-    {sec, kind:"q", type:"textarea", key:"anchor.renominate", noneOption:T("Không có lần nào nổi bật riêng","No single time stands out"),
+    {sec, kind:"q", type:"textarea", key:"anchor.renominate", noneOptions:[["__none__",T("Có nhiều lần, hòa lẫn vào nhau, không lần nào nổi bật riêng","Several times blend together; no single time stands out")],["__calm__",T("Hiện giờ không có lần nào làm tôi thấy nặng lòng","No time weighs on me at present")]],
       prompt:T("Nghĩ về toàn bộ công việc cứu hộ anh/chị đã làm, lúc này lần nào còn đọng lại trong anh/chị nhiều nhất?","Thinking about all the rescue work you have done, which time stays with you the most right now?"),
       hint:T("Mô tả ngắn. Không ghi tên người, tên địa phương.","Describe briefly. Please do not write names of people or places.")},
     {sec, kind:"intro", title:T("Quay lại lần khảo sát đầu","Back to the first survey"),
@@ -401,7 +407,7 @@ function buildScreens(study, wave){
     pending("beaq", secThink),
     ...pcl5(true), ...phq9(),
     {sec:T("Câu hỏi cuối","Last question"), kind:"q", type:"textarea", key:"open.responsibility", optional:true,
-      prompt:A=> A["anchor.q1"]==="one"
+      prompt:A=> isOneAnchor(A)
         ? T("Nghĩ về lần đó, nếu anh/chị thấy mình có phần trách nhiệm với những gì đã xảy ra, thì cụ thể là gì?","Thinking about that time, if you feel you had some responsibility for what happened, what exactly was it?")
         : T("Nghĩ về công việc cứu hộ nói chung, nếu anh/chị thấy mình có phần trách nhiệm với những gì đã xảy ra, thì cụ thể là gì?","Thinking about your rescue work in general, if you feel you had some responsibility for what happened, what exactly was it?"),
       hint:T("Anh/chị có thể để trống câu này.","You may leave this blank.")}
@@ -452,6 +458,7 @@ function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){
 function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 function qKey(){ return `rq:${S.code}:${S.wave}`; }
 
+function shuffled(a){ a = [...a]; for (let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
 let flushTimer = null, flushing = false;
 function setAnswer(key, value){
   if (value === undefined) delete S.A[key]; else S.A[key] = value;
@@ -675,8 +682,9 @@ function renderQ(sc){
   if (sc.randomize && opts) {
     if (!S.order[sc.key]) {
       const saved = S.A[sc.key+"_order"];
-      S.order[sc.key] = Array.isArray(saved) ? saved : (Math.random()<.5 ? opts.map(o=>o[0]) : opts.map(o=>o[0]).reverse());
-      if (!Array.isArray(saved)) setAnswer(sc.key+"_order", S.order[sc.key]);
+      const okSaved = Array.isArray(saved) && saved.length === opts.length;
+      S.order[sc.key] = okSaved ? saved : shuffled(opts.map(o=>o[0]));
+      if (!okSaved) setAnswer(sc.key+"_order", S.order[sc.key]);
     }
     opts = S.order[sc.key].map(k=>opts.find(o=>o[0]===k));
   }
@@ -694,9 +702,9 @@ function renderQ(sc){
   } else if (t === "text") {
     h += `<input type="text" id="in" value="${esc(typeof v==="string"&&v!=="__skipped__"?v:"")}" placeholder="${esc(L(sc.placeholder)||"")}">`;
   } else if (t === "textarea") {
-    const none = v === "__none__";
+    const none = (sc.noneOptions||[]).some(([k])=>k===v);
     h += `<textarea id="in" placeholder="${esc(L(sc.placeholder)||"")}" ${none?"disabled":""}>${none||v==="__skipped__"?"":esc(v??"")}</textarea>`;
-    if (sc.noneOption) h += `<div class="opts" style="margin-top:10px"><button class="opt ${none?"sel":""}" id="none"><span class="box">✓</span><span>${esc(L(sc.noneOption))}</span></button></div>`;
+    if (sc.noneOptions) h += `<div class="opts" style="margin-top:10px">` + sc.noneOptions.map(([k,label])=>`<button class="opt ${v===k?"sel":""}" data-none="${k}"><span class="box">✓</span><span>${esc(L(label))}</span></button>`).join("") + `</div>`;
   } else if (t === "monthyear") {
     const [yy,mm] = (typeof v==="string" ? v : "").split("-");
     const yNow = new Date().getFullYear();
@@ -709,6 +717,8 @@ function renderQ(sc){
   $screen.querySelectorAll(".opt[data-v]").forEach(b=>b.onclick=()=>{
     if (auto) {
       setAnswer(sc.key, JSON.parse(b.dataset.v));
+      if (sc.key === "anchor.q1" && S.A[sc.key] === "mixed")
+        ["description","when","task","outcome","impact"].forEach(k=>{ if (S.A["anchor."+k] !== undefined) setAnswer("anchor."+k, undefined); });
       $screen.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel", x===b));
       setTimeout(next, 260);
     } else {
@@ -733,8 +743,7 @@ function renderQ(sc){
     };
     else inp.oninput = ()=>{ setAnswer(sc.key, inp.value.trim() ? inp.value : undefined); upd(); };
   }
-  const none = $("none");
-  if (none) none.onclick = ()=>{ setAnswer(sc.key, S.A[sc.key]==="__none__" ? undefined : "__none__"); renderQ(sc); };
+  $screen.querySelectorAll("[data-none]").forEach(b=>b.onclick = ()=>{ const k = b.dataset.none; setAnswer(sc.key, S.A[sc.key]===k ? undefined : k); renderQ(sc); });
   ["mm","yy"].forEach(id=>{ const el=$(id); if (el) el.onchange=()=>{
     const m=$("mm").value, y=$("yy").value; setAnswer(sc.key, (m&&y) ? `${y}-${m}` : undefined); upd(); }; });
 
@@ -877,7 +886,7 @@ const ERR = {
 
 function started(r){
   S.session = r.session_id; S.study = r.study; S.wave = r.wave; S.isTest = r.is_test; S.code = r.code || S.code; S.subgroup = r.subgroup || null;
-  S.anchorT1 = (typeof r.anchor_t1 === "string") ? r.anchor_t1 : null;
+  S.anchorT1 = (typeof r.anchor_t1 === "string" && r.anchor_t1 !== "__skipped__") ? r.anchor_t1 : null;
   S.A = {}; (r.responses||[]).forEach(x => { S.A[x.instrument+"."+x.item] = x.value; });
   const q = lsGet(`rq:${S.code}:${S.wave}`);
   if (Array.isArray(q)) { q.forEach(x=>{ S.A[x.instrument+"."+x.item]=x.value; }); S.queue = q; }

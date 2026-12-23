@@ -1251,10 +1251,10 @@ function sampleNC3(){
     <td>${t?`<span class="row" style="flex-wrap:nowrap"><button class="btn sm" data-tl="${i}">Link đội</button><button class="btn sec sm" data-te="${i}">Sửa</button></span>`:""}</td></tr>`;
   const regionT1 = g => per.filter(x=>x.t.region===g).reduce((s,x)=>s+x.a.t1,0);
   const t1done = ppl.filter(p=>doneW(p,1));
-  const one = t1done.filter(p=>(p.info||{})["anchor.q1"]==="one"), mixed = t1done.filter(p=>(p.info||{})["anchor.q1"]==="mixed");
+  const one = t1done.filter(p=>(p.info||{})["anchor.q1"]==="one"), mixed = t1done.filter(p=>(p.info||{})["anchor.q1"]==="mixed"), calm = t1done.filter(p=>(p.info||{})["anchor.q1"]==="calm"), hasOne = [...one, ...calm];
   const imp = p => (p.info||{})["anchor.impact"];
-  const onlyR = one.filter(p=>Array.isArray(imp(p)) && imp(p).length && imp(p).every(x=>x==="none")).length;
-  const affected = one.filter(p=>Array.isArray(imp(p)) && imp(p).some(x=>x!=="none")).length;
+  const onlyR = hasOne.filter(p=>Array.isArray(imp(p)) && imp(p).length && imp(p).every(x=>x==="none")).length;
+  const affected = hasOne.filter(p=>Array.isArray(imp(p)) && imp(p).some(x=>x!=="none")).length;
   const sub = (lab, use, n, need) => `<tr><td>${lab}</td><td class="small">${use}</td><td>${need}</td><td>${n}</td><td>${typeof need==="number" ? (n>=need?`<span class="w p-done">Đủ: CFA đa nhóm</span>`:`<span class="w p-late">Thiếu ${need-n}: dùng MNLFA</span>`) : ""}</td></tr>`;
   const prev = ppl.filter(p=>crossHits(p,["NC1","NC2"]).length), loai = ppl.filter(p=>p.force_override==="LOAI"), unk = t1done.filter(p=>g3(p)==="?");
   const t1Exp = S.t1Exp ?? Math.max(tot.t1, 400);
@@ -1285,11 +1285,12 @@ function sampleNC3(){
     ${tbl(["Nhóm con","Dùng cho","Cần","Số người ở T1","Tình trạng"], [
       sub("Neo: chọn một lần cụ thể","1c: bất biến PTCI-9 giữa hai kiểu neo", one.length, 100),
       sub("Neo: nhiều lần hòa lẫn (trả lời về công việc nói chung)","1c", mixed.length, 100),
+      sub("Neo: hiện không lần nào nặng lòng (chọn lần tương đối khó khăn nhất)","báo cáo riêng, không tính vào 1a, 1b, 1c", calm.length, "ghi nhận"),
       sub("Vai trò: chỉ cứu","2a: bất biến theo vai trò", onlyR, 100),
       sub("Vai trò: vừa cứu vừa bị ảnh hưởng (bản thân hoặc gia đình)","2a", affected, 100),
       sub("Nhóm 1 tình nguyện","so sánh tình nguyện và nhóm so sánh", tot.t1TN, "ghi nhận"),
       sub("Nhóm so sánh (2, 3, 4)","so sánh tình nguyện và nhóm so sánh", tot.t1SS, "ghi nhận")]).replace("<table class=\"\">","<table data-name=\"NC3 nhom con\">")}
-    <p class="small muted">Vai trò chỉ tính ở người chọn một lần cụ thể (câu hỏi ảnh hưởng trực tiếp chỉ hỏi khi có lần cụ thể). Nhóm neo không chọn trước được; nhóm vai trò kép có thể tăng bằng cách ưu tiên liên hệ đội ở vùng vừa bị lũ bão nặng. 1a (tỷ lệ chọn "nhiều lần hòa lẫn") và 1b (gọi tên lại ở T2) tính từ dữ liệu, không cần ngưỡng cỡ nhóm.</p></div>
+    <p class="small muted">Vai trò chỉ tính ở người chọn một lần cụ thể (câu hỏi ảnh hưởng trực tiếp chỉ hỏi khi có lần cụ thể). Nhóm neo không chọn trước được; nhóm vai trò kép có thể tăng bằng cách ưu tiên liên hệ đội ở vùng vừa bị lũ bão nặng. Mức đe dọa bản thân được phân tích riêng, không tính cho 2a. 1a (tỷ lệ chọn "nhiều lần hòa lẫn") và 1b (gọi tên lại ở T2) tính từ dữ liệu, không cần ngưỡng cỡ nhóm.</p></div>
     <div class="card"><h2>Kiểm tra chéo</h2>
     ${tbl(["Mục","Số người","Mã"], [
       `<tr><td>Tự báo đã tham gia NC1/NC2 (dừng ở sàng lọc)</td><td>${inelList.filter(p=>inelReasons(p).includes("prior")).length}</td><td></td></tr>`,
@@ -1412,7 +1413,7 @@ function widen(rows, study){
       if (Array.isArray(v)) {
         if (k.endsWith("_order")) { o[col+sfx] = v.join(">"); continue; }
         [...multiVals[k]].sort().forEach(x=>o[`${col}_${x}${sfx}`] = v.includes(x) ? 1 : 0);
-      } else o[col+sfx] = v === "__none__" ? "none" : v;
+      } else o[col+sfx] = v === "__none__" ? "none" : v === "__calm__" ? "calm" : v;
     }
     o["n_skipped"+sfx] = skipped;
     const sc = (pre, n) => { const vals = Array.from({length:n},(_,i)=>A[`${pre}.${i+1}`]).filter(x=>typeof x==="number"); return [vals.length, vals.length===n ? vals.reduce((a,b)=>a+b,0) : ""]; };
@@ -1436,7 +1437,7 @@ function codebook(cols){
     const M = {pcl5_total:"Tổng PCL-5 (chỉ tính khi đủ 20 mục)", pcl5_answered:"Số mục PCL-5 đã trả lời", phq9_total:"Tổng PHQ-9 mục 1–9 (chỉ khi đủ 9 mục)", phq9_answered:"Số mục PHQ-9 đã trả lời",
       n_skipped:"Số câu người tham gia chủ động bỏ qua", status:"Trạng thái: completed / started / declined / ineligible (dừng ở phần sàng lọc)", minutes:"Số phút làm bài", started:"Thời điểm bắt đầu (UTC)", completed:"Thời điểm hoàn thành (UTC)",
       form_version:"Phiên bản bảng hỏi", meta_lang:"Ngôn ngữ làm bài", code:"Mã người tham gia", study:"Nghiên cứu", is_test:"1 = dữ liệu thử",
-      anchor_q1:"Có một lần nổi bật (one) hay nhiều lần hòa lẫn (mixed)", anchor_q1_order:"Thứ tự hiện hai lựa chọn câu neo", anchor_description:"Mô tả sự kiện neo (văn bản)", anchor_renominate:"Gọi tên lại sự kiện ở lần này (văn bản; none = không có lần nổi bật)",
+      anchor_q1:"Có một lần nổi bật (one), nhiều lần hòa lẫn (mixed), hoặc hiện không lần nào nặng lòng nên chọn lần tương đối khó khăn nhất (calm; từ bản v0.10)", anchor_q1_order:"Thứ tự hiện các lựa chọn câu neo", anchor_description:"Mô tả sự kiện neo (văn bản)", anchor_renominate:"Gọi tên lại sự kiện ở lần này (văn bản; none = nhiều lần hòa lẫn, không lần nào nổi bật; calm = hiện không lần nào nặng lòng)",
       anchor_gruesome:"Mức ghê sợ 0–4", anchor_attach:"Mức gắn bó tình cảm 0–4", anchor_threat:"Mức đe dọa bản thân 0–4", consent_time:"Thời điểm đồng ý"};
     return (M[base] || base.replace(/_/g," ")) + t;
   };
@@ -1598,7 +1599,7 @@ function demoData(){
   /* NC3: gắn đội và câu trả lời mẫu */
   const forces = [["volunteer"],["volunteer"],["state"],["professional"],["volunteer"],["militia"],["volunteer","state"],["volunteer"],["other"]];
   P.forEach((p,i)=>{ p.team = ["D01","D02","D03","D04",null][i%5]; p.sample = {}; p.subgroup = null; p.label = null;
-    p.info = {"consent.waves":"yes", "info.force":forces[i%forces.length], "anchor.q1": i%3?"one":"mixed", "anchor.impact": i%3 ? (i%4?["none"]:["family"]) : undefined};
+    p.info = {"consent.waves":"yes", "info.force":forces[i%forces.length], "anchor.q1": i%7===5?"calm":i%3?"one":"mixed", "anchor.impact": i%3 ? (i%4?["none"]:["family"]) : undefined};
     if (p.info["info.force"][0]==="other") p.info["info.force_other"] = "Cấp cứu 115"; });
   /* NC1: sàng lọc */
   const s1 = (label, sub, ok, extra={}) => { const code = "NC1-"+label+"X7Q"; P.push({code, study:"NC1", label, subgroup:sub, is_test:false, note:"", created_at:iso(add(t,-30)), withdrawn_at:null, contact:"09"+(81000000+P.length*977), followup:false, reminders:[],
