@@ -103,6 +103,17 @@ code{background:var(--gray-soft);padding:1px 5px;border-radius:5px;font-size:13p
 .pv .t-time{background:var(--amber-soft);color:var(--amber)}
 .pv .over{background:var(--red-soft);color:var(--red)}
 .pv .main{background:#fff;border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:18px;line-height:1.5}
+.pv .savebar{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.pv .savebar .dotS{width:9px;height:9px;border-radius:50%;background:#999;flex:none}.pv .savebar.ok .dotS{background:#2e7d32}.pv .savebar.wait .dotS{background:#e09b00}.pv .savebar.bad .dotS{background:#c62828}
+.pv .scbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.pv .scbox .r3{display:flex;gap:8px;flex-wrap:wrap}.pv .scbox .r3 label{flex:1;min-width:64px;font-size:12px}.pv .scbox .r3 input,.pv .scbox .wf{width:100%}
+.rev .wrap{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:10px}
+.rev table{border-collapse:separate;border-spacing:0;font-size:14px;width:100%}
+.rev th,.rev td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left;min-width:230px}
+.rev thead th{position:sticky;top:0;background:#fff;z-index:2}
+.rev th.h{position:sticky;left:0;background:#fff;min-width:130px;width:130px;z-index:1}.rev thead th.h{z-index:3}
+.rev .n{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}.rev .n .m{font-size:12px;color:var(--muted,#777)}
+.rev .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.rev .chips label{border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}.rev .chips label.on{background:var(--accent-soft)}
 .pv .easy{display:block;font-size:14px;font-style:italic;color:#5b6b66;margin-top:4px;line-height:1.4}
 .pv .probe .easy{display:inline;margin:0}
 .pv .main .k{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:2px}
@@ -414,7 +425,7 @@ L1:{name:"Lần 1 (60–90 phút)", sections:[
   sayAfter:true,
   how:["Không dừng ghi âm trước câu cảm ơn: những gì họ nói lúc \"hết giờ\" thường quan trọng. Nếu họ nói thêm sau khi tắt máy, xin phép ghi chú lại.","Đưa tờ thông tin hỗ trợ (5D)."],
   probes:[],
-  need:["Điểm khó chịu cuối buổi. Tăng từ 3 trở lên, hoặc từ 7 trở lên: theo Phụ lục 5 trước khi kết thúc.","Đồng ý liên hệ lần 2 qua Zalo."],
+  need:["Điểm khó chịu cuối buổi, ghi vào khung Ghi chú. Buồn không phải là khó chịu: họ nói \"thoải mái nhưng buồn\" thì ghi con số họ cho, rồi ghi đúng lời ở ô \"Cảm xúc khác\"; không tự đổi buồn thành điểm.","Tăng từ 3 trở lên, hoặc từ 7 trở lên: theo Phụ lục 5 trước khi kết thúc.","Đồng ý liên hệ lần 2 qua Zalo."],
   avoid:[]}
 ]},
 L2:{name:"Lần 2 (60–90 phút, khoảng 6 tháng sau)", sections:[
@@ -541,7 +552,8 @@ const PV_SCRIPT={
  ["Họ nhắc rượu","Uống rồi thì thế nào ạ?"],
  ["Họ nhắc thắp hương, cúng","Lúc [thắp hương, cúng], anh/chị nghĩ gì, nói gì ạ?"],
  ["Sau khi họ kể cách làm","Làm vậy rồi trong người anh/chị thế nào ạ?"]],
-"5H":[["Họ nói \"không có gì\"","Dạ. Có điều gì anh/chị muốn người khác hiểu về công việc này không ạ?"],
+"5H":[["Họ nói thoải mái nhưng buồn","Dạ, anh/chị thấy thoải mái, mà cũng buồn ạ. Buồn thế nào, anh/chị kể em nghe thêm được không ạ?"],
+ ["Họ nói \"không có gì\"","Dạ. Có điều gì anh/chị muốn người khác hiểu về công việc này không ạ?"],
  ["Họ hỏi kết quả dùng làm gì","Dạ em đọc lại phần dùng dữ liệu và bảo mật trong phiếu đồng ý cho anh/chị nghe nhé."],
  ["Cảm ơn","Em cảm ơn anh/chị. Hôm nay anh/chị kể cho em nhiều chuyện không dễ kể."]],
 "6A":[["Họ hỏi về lần trước","Dạ, hôm nay em muốn nghe anh/chị thấy thế nào ở thời điểm bây giờ ạ."],
@@ -608,8 +620,21 @@ pv.dirty = pv.dirty || {};
 let pvSecStart = Date.now(), pvTimer = null, pvLoadedAt = 0, pvFlushT = null, pvSyncMsg = "";
 function pvLocal(){ try { localStorage.setItem(PVK, JSON.stringify(pv)); } catch(e){} }
 /* Lưu lên máy chủ (bảng research.interview_notes, chỉ tài khoản quản lý). Máy này vẫn giữ một bản để dùng khi mất mạng. */
-function pvSave(){ const k = pvKey(); if (pv.code) pv.dirty[k] = true; pvLocal(); clearTimeout(pvFlushT); pvFlushT = setTimeout(pvFlush, 1200); }
-function pvSyncShow(){ const el = $("pvSync"); if (el) el.textContent = pvSyncMsg; }
+function pvSave(){ const k = pvKey(); if (pv.code) pv.dirty[k] = true; pvLocal(); pvSyncShow(); clearTimeout(pvFlushT); pvFlushT = setTimeout(pvFlush, 1200); }
+function pvSaveState(){
+  if (S.demo) return ["", "Dữ liệu mẫu, không lưu"];
+  if (!pv.code) return ["bad", "Chưa nhập mã: chỉ lưu tạm trên máy này"];
+  if (pv.dirty[pvKey()]) return pvSyncMsg.startsWith("Chưa lưu") ? ["bad", pvSyncMsg] : ["wait", "Đang lưu..."];
+  return ["ok", pvSyncMsg || "Đã lưu"];
+}
+function pvSyncShow(){ const [c, t] = pvSaveState(); ["pvSync","pvSync2"].forEach(id=>{ const el = $(id); if (el) { el.className = "savebar " + c; el.innerHTML = `<span class="dotS"></span><span>${esc(t)}</span>`; } }); }
+async function pvSaveNow(){
+  if (!pv.code) { toast("Nhập mã phỏng vấn (ví dụ P01) ở đầu trang trước khi lưu"); const c = $("pvCode"); if (c) c.focus(); return; }
+  if (S.demo) return toast("Đang xem dữ liệu mẫu, không lưu");
+  clearTimeout(pvFlushT); pv.dirty[pvKey()] = true; pvSyncMsg = ""; pvSyncShow(); await pvFlush();
+  toast(pv.dirty[pvKey()] ? "Chưa lưu được, máy này vẫn giữ bản ghi" : `Đã lưu ghi chép của ${pv.code}`);
+}
+function pvHas(m){ return !!m && !!((m.notes||[]).length || (m.general||"").trim() || Object.values(m.done||{}).some(Boolean) || Object.values(m.probe||{}).some(o=>Object.values(o||{}).some(Boolean)) || Object.values(m.score||{}).some(Boolean)); }
 async function pvFlush(){
   if (S.demo || !S.sb || !S.data) return;
   const keys = Object.keys(pv.dirty); if (!keys.length) return;
@@ -627,6 +652,7 @@ function pvMerge(a, b){
   ["done","skip"].forEach(f => Object.assign(o[f], b[f] || {}, a[f] || {}));
   Object.assign(o.probe, b.probe || {}); Object.entries(a.probe || {}).forEach(([k,v]) => o.probe[k] = Object.assign({}, o.probe[k] || {}, v));
   const seen = new Set((a.notes || []).map(n => n.at + "|" + n.text));
+  const sc = Object.assign({}, b.score || {}); Object.entries(a.score || {}).forEach(([k,v]) => { if (v) sc[k] = v; }); if (Object.keys(sc).length) o.score = sc;
   o.notes = [...(b.notes || []).filter(n => !seen.has(n.at + "|" + n.text)), ...(a.notes || [])];
   const ga = (a.general || "").trim(), gb = (b.general || "").trim();
   o.general = !gb || ga.includes(gb) ? (a.general || "") : !ga || gb.includes(ga) ? b.general : b.general + "\n" + a.general;
@@ -641,6 +667,7 @@ async function pvLoad(){
     if (Object.keys(pv.dirty).length) pvFlush(); else { pvSyncMsg = "Đã đồng bộ với máy chủ"; }
   } catch(e){ pvSyncMsg = "Chưa tải được ghi chú từ máy chủ (" + e.message + "), đang dùng bản trên máy này."; pvLoadedAt = Date.now(); }
   const a = document.activeElement;
+  if (S.tab === "pv" && $("pvRev")) return viewPV();
   if (S.tab === "pv" && $("pvClock") && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== "checkbox")) viewPV(); else pvSyncShow();
 }
 function pvKey(s){ return (s||pv.sess) + "|" + (pv.code || "-"); }
@@ -662,7 +689,9 @@ function pvText(){
   const m = pvM(), sname = PV_DATA[pv.sess].name, sec = id => { const s = PV_DATA[pv.sess].sections.find(x=>x.id===id); return s ? `${s.id} ${s.t}` : id; };
   const ask = m.notes.filter(n=>n.k==="ask"), tr = m.notes.filter(n=>n.k==="tr");
   const line = n => `[${n.at}] (${sec(n.sec)}) ${n.text}`;
+  const sc = m.score || {};
   return [`Mã phỏng vấn: ${pv.code || "(chưa nhập)"}`, `${sname}`, `Xuất lúc: ${new Date().toLocaleString("vi-VN")}`, "",
+    `Điểm khó chịu 0–10: đầu ${sc.a||"chưa ghi"}, giữa ${sc.b||"chưa ghi"}, cuối ${sc.c||"chưa ghi"}`, `Cảm xúc khác, lời của họ: ${sc.w||"(không có)"}`, "",
     "CẦN HỎI LẠI / LÀM RÕ", ...(ask.length ? ask.map(n=>(n.ok?"[đã hỏi] ":"[chưa hỏi] ") + line(n)) : ["(không có)"]), "",
     "GHI CHÚ ĐỂ GỠ BĂNG", ...(tr.length ? tr.map(line) : ["(không có)"]), "",
     "GHI CHÚ CHUNG", m.general || "(không có)", "",
@@ -702,6 +731,9 @@ function pvNotesHTML(){
   }
   return `<div class="card notes"><h2>Ghi chú ${pv.code?esc(pv.code):""}</h2>
     ${pv.code ? "" : `<div class="banner">Nhập mã phỏng vấn ở trên để ghi chú gắn với mã đó.</div>`}
+    <div class="scbox"><b class="small">Điểm khó chịu 0–10</b>
+      <div class="r3">${[["a","Đầu buổi"],["b","Giữa buổi"],["c","Cuối buổi"]].map(([k,l])=>`<label>${l}<input data-sc="${k}" inputmode="numeric" maxlength="2" value="${esc((m.score||{})[k]||"")}"></label>`).join("")}</div>
+      <label class="small" style="display:block;margin-top:6px">Cảm xúc khác, ghi đúng lời họ<input class="wf" data-sc="w" placeholder='vd: "thoải mái, nhưng buồn"' value="${esc((m.score||{}).w||"")}"></label><div id="pvSA"></div></div>
     <textarea id="pvIn" placeholder="Từ muốn hỏi lại, chi tiết cần nhớ khi gỡ băng..."></textarea>
     <div class="nb"><button class="btn sm" id="pvAsk">+ Cần hỏi lại</button><button class="btn sec sm" id="pvTr">+ Ghi để gỡ băng</button></div>
     <div class="small muted">Mỗi ghi chú tự kèm mốc giờ và phần đang hỏi. Bấm "Bắt đầu tính giờ" lúc bật ghi âm để mốc giờ khớp băng.</div>
@@ -712,13 +744,41 @@ function pvNotesHTML(){
     ${pvAfterHTML()}
     <button class="btn sec sm" id="pvAfter" style="margin-bottom:6px">Chèn 3 mục vào ô</button>
     <textarea id="pvGen" rows="7" placeholder="Bối cảnh, không khí buổi, biểu hiện không lời...">${esc(m.general||"")}</textarea>
-    <div class="nb" style="margin-top:8px"><button class="btn sec sm" id="pvCp">Sao chép ghi chú</button><button class="btn sec sm" id="pvDl">Tải file .txt</button></div>
-    <div class="small muted">Ghi chú tự lưu lên máy chủ theo mã PV, chỉ tài khoản quản lý xem được. Máy này cũng giữ một bản phòng khi mất mạng.</div>
-    <div class="small" id="pvSync" style="margin-top:4px">${esc(pvSyncMsg)}</div>
+    <div class="nb" style="margin-top:8px"><button class="btn sm" id="pvSaveB2">Lưu ghi chép</button><button class="btn sec sm" id="pvCp">Sao chép ghi chú</button><button class="btn sec sm" id="pvDl">Tải file .txt</button></div>
+    <div class="small muted">Ghi chép tự lưu sau mỗi lần gõ hoặc đánh dấu, theo mã PV; nút Lưu chỉ để chắc chắn. Chỉ tài khoản quản lý xem được. Máy này cũng giữ một bản phòng khi mất mạng.</div>
+    <div id="pvSync" class="savebar" style="margin-top:4px"></div>
     ${prev}</div>`;
+}
+/* Xem lại và so sánh ghi chép các buổi (28/12/2026). Mỗi cột một buổi, mỗi dòng một phần câu hỏi. */
+function viewPVRev(){
+  const all = Object.keys(pv.m).filter(k=>!k.endsWith("|-") && pvHas(pv.m[k])).sort((a,b)=>{ const [x,c]=a.split("|"),[y,d]=b.split("|"); return c.localeCompare(d, "vi", {numeric:true}) || x.localeCompare(y); });
+  pv.rev = pv.rev || {}; const R = pv.rev; R.off = R.off || {}; R.k = R.k || "all";
+  const on = all.filter(k=>!R.off[k]), nm = k => { const [x,c] = k.split("|"); return `${c} · lần ${x==="L1"?1:2}`; };
+  const T = {}; ["L1","L2"].forEach(x=>PV_DATA[x].sections.forEach(q=>T[q.id]=q.t));
+  const secs = ["L1","L2"].filter(x=>on.some(k=>k.startsWith(x))).flatMap(x=>PV_DATA[x].sections.map(q=>[x,q.id]));
+  const none = `<span class="small muted">chưa ghi</span>`, ok = n => R.k==="all" || n.k===R.k;
+  const row = (h, f) => `<tr><th class="h">${h}</th>${on.map(k=>`<td>${f(pv.m[k], k)}</td>`).join("")}</tr>`;
+  const note = n => `<p class="n">${esc(n.text)}<br><span class="m">${esc(n.at)} · ${n.k==="ask"?(n.ok?"cần hỏi lại, đã hỏi":"cần hỏi lại, chưa hỏi"):"để gỡ băng"}</span></p>`;
+  const body = on.length ? `<div class="wrap"><table><thead><tr><th class="h">Phần</th>${on.map(k=>`<th>${esc(nm(k))} <button class="btn sec sm" data-ropen="${esc(k)}">Mở để sửa</button></th>`).join("")}</tr></thead><tbody>
+    ${row("Điểm khó chịu", m=>{ const c = m.score || {}; return (c.a||c.b||c.c) ? `Đầu ${esc(c.a||"?")} · giữa ${esc(c.b||"?")} · cuối ${esc(c.c||"?")}` : none; })}
+    ${row("Cảm xúc khác, lời của họ", m=>(m.score||{}).w ? esc(m.score.w) : none)}
+    ${secs.map(([x,id])=>row(`${esc(id)}<br><span class="small muted">${esc(T[id])}</span>`, (m,k)=>{ if (!k.startsWith(x)) return ""; const L = (m.notes||[]).filter(n=>n.sec===id && ok(n)), c = Object.values((m.probe||{})[id]||{}).filter(Boolean).length;
+      return (L.map(note).join("") || `<span class="small muted">không có ghi chú</span>`) + `<div class="small muted">${m.done&&m.done[id]?"✓ đã hỏi xong":m.skip&&m.skip[id]?"bỏ qua":"chưa đánh dấu xong"}${c?`, ${c} câu gợi mở đã hỏi`:""}</div>`; })).join("")}
+    ${row("Ghi chú chung", m=>(m.general||"").trim() ? `<div class="n">${esc(m.general)}</div>` : none)}
+  </tbody></table></div>` : `<p class="muted">${all.length ? "Chọn ít nhất một buổi ở trên." : "Chưa có ghi chép nào được lưu theo mã."}</p>`;
+  $("view").innerHTML = `<div class="card rev" id="pvRev"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Xem lại ghi chép phỏng vấn</h2><button class="btn sec sm" id="revBack">← Về nhắc phỏng vấn</button></div>
+    <div class="chips">${all.map(k=>`<label class="${R.off[k]?"":"on"}"><input type="checkbox" data-rk="${esc(k)}" ${R.off[k]?"":"checked"}> ${esc(nm(k))}</label>`).join("")}</div>
+    <label class="small">Loại ghi chú <select id="revK">${[["all","Tất cả"],["ask","Cần hỏi lại"],["tr","Để gỡ băng"]].map(([v,l])=>`<option value="${v}" ${R.k===v?"selected":""}>${l}</option>`).join("")}</select></label>
+    <div style="margin-top:10px">${body}</div></div>`;
+  const V = $("view");
+  $("revBack").onclick = () => { pv.view = ""; pvLocal(); viewPV(); };
+  $("revK").onchange = e => { R.k = e.target.value; pvLocal(); viewPV(); };
+  V.querySelectorAll("[data-rk]").forEach(c=>c.onchange=()=>{ if (c.checked) delete R.off[c.dataset.rk]; else R.off[c.dataset.rk] = true; pvLocal(); viewPV(); });
+  V.querySelectorAll("[data-ropen]").forEach(b=>b.onclick=()=>{ [pv.sess, pv.code] = b.dataset.ropen.split("|"); pv.cur = 0; pv.view = ""; pvLocal(); viewPV(); });
 }
 function viewPV(){
   if (!S.demo && Date.now() - pvLoadedAt > 60*1000) { pvLoadedAt = Date.now(); pvLoad(); }
+  if (pv.view === "rev") return viewPVRev();
   const L = pvList(); if (pv.cur > L.length) pv.cur = L.length;
   const m = pvM(), n = L.filter(s=>m.done[s.id]||m.skip[s.id]).length;
   const codes = pvCodes();
@@ -766,12 +826,12 @@ function viewPV(){
       <span class="timer" id="pvClock">${m.t0?pvFmt(Date.now()-m.t0):"00:00"}</span>
       <button class="btn sec sm" id="pvClk">${m.t0?"Dừng tính giờ":"Bắt đầu tính giờ"}</button>
       <button class="btn sec sm" id="pvReset">Xóa dấu tích</button>
+      <button class="btn sm" id="pvSaveB">Lưu</button><span id="pvSync2" class="savebar"></span>
+      <button class="btn sec sm" id="pvToRev">Xem lại ghi chép</button>
     </div>
     <div class="lay">
       <nav class="steps">${L.map((x,i)=>`<div class="st ${i===pv.cur?"cur":""} ${m.done[x.id]?"done":""} ${m.skip[x.id]?"skip":""} ${x.pri?"":"opt"}" data-pvi="${i}"><span class="dot">${m.done[x.id]?"✓":m.skip[x.id]?"–":""}</span><span class="lbl">${esc(x.id)} · ${esc(x.t)}</span></div>`).join("")}</nav>
       <div>${card}
-        <details class="ref"><summary>Điểm khó chịu 0–10 (không lưu)</summary>
-          <div class="row score" style="margin-top:8px">Đầu buổi <input id="pvS1" inputmode="numeric" maxlength="2" value="${esc(S.pvS1||"")}"> Cuối buổi <input id="pvS2" inputmode="numeric" maxlength="2" value="${esc(S.pvS2||"")}"></div><div id="pvSA"></div></details>
         <details class="ref" ${pv.sess==="L1"?"open":""}><summary>Thứ tự cắt khi gần 90 phút (lần 1)</summary>${PV_CUT.map(x=>`<p class="small" style="margin:4px 0">${esc(x)}</p>`).join("")}<p class="small muted">${esc(PV_EASY_RULE)}</p></details>
         <details class="ref"><summary>Cách phản hồi để đi sâu</summary>${tbl(["Mục đích","Cách làm","Ví dụ"], PV_RESP.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
         <details class="ref"><summary>Từ ngữ cần tránh (đầy đủ)</summary>${tbl(["Nhóm","Tránh nói","Vì sao","Nói thay bằng"], PV_WORDS.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
@@ -784,7 +844,9 @@ function viewPV(){
   const go = () => { pvSecStart = Date.now(); pvLocal(); viewPV(); };
   const V = $("view");
   V.querySelectorAll("[data-pvs]").forEach(b=>b.onclick=()=>{ pv.sess = b.dataset.pvs; pv.cur = 0; go(); });
-  $("pvCode").onchange = e => { pv.code = e.target.value.trim().toUpperCase().replace(/[^A-Z0-9_.-]/g,""); pv.cur = 0; go(); };
+  $("pvCode").onchange = e => { const old = pvKey(), had = !pv.code && pvHas(pv.m[old]);
+    pv.code = e.target.value.trim().toUpperCase().replace(/[^A-Z0-9_.-]/g,""); if (!had) pv.cur = 0;
+    go(); if (had && pv.code) confirmBox(`Có ghi chép đã ghi trước khi nhập mã. Chuyển sang <b>${esc(pv.code)}</b> (${esc(PV_DATA[pv.sess].name)})?`, "Chuyển sang mã này", ()=>{ pv.m[pvKey()] = pvMerge(pv.m[old], pv.m[pvKey()]); delete pv.m[old]; pvSave(); go(); }); };
   $("pvPri").onchange = e => { pv.onlyPri = e.target.checked; pv.cur = 0; go(); };
   $("pvClk").onclick = () => { const mm = pvM(); mm.t0 = mm.t0 ? null : Date.now(); pvSave(); go(); };
   $("pvReset").onclick = () => confirmBox(`Xóa dấu tích và giờ của ${pv.code||"buổi chưa có mã"} (${PV_DATA[pv.sess].name})? Ghi chú vẫn giữ.`, "Xóa dấu tích", ()=>{ const mm = pvM(); mm.done = {}; mm.skip = {}; mm.probe = {}; mm.t0 = null; pv.cur = 0; pvSave(); go(); });
@@ -798,11 +860,12 @@ function viewPV(){
     $("pvPrev").onclick = () => { if (pv.cur > 0) { pv.cur--; go(); } };
     $("pvNext").onclick = () => { pv.cur++; go(); };
   }
-  const score = () => { S.pvS1 = $("pvS1").value; S.pvS2 = $("pvS2").value; const a = parseInt(S.pvS1,10), b = parseInt(S.pvS2,10); let t = "";
-    if (!isNaN(b) && (b >= 7 || (!isNaN(a) && b - a >= 3))) t = "Điểm cuối từ 7 trở lên hoặc tăng từ 3 trở lên: theo Phụ lục 5 trước khi kết thúc, ghi phiếu 5C.";
-    else if (!isNaN(a) && a >= 7) t = "Điểm đầu buổi từ 7 trở lên: cân nhắc tạm dừng và ổn định trước khi bắt đầu.";
+  const score = () => { const sc = pvM().score || {}, a = parseInt(sc.a,10); let t = "";
+    [["giữa buổi",sc.b],["cuối buổi",sc.c]].forEach(([n,v])=>{ const x = parseInt(v,10); if (!isNaN(x) && (x >= 7 || (!isNaN(a) && x - a >= 3))) t = `Điểm ${n} từ 7 trở lên hoặc tăng từ 3 trở lên: theo Phụ lục 5 trước khi kết thúc, ghi phiếu 5C.`; });
+    if (!t && !isNaN(a) && a >= 7) t = "Điểm đầu buổi từ 7 trở lên: cân nhắc tạm dừng và ổn định trước khi bắt đầu.";
     $("pvSA").innerHTML = t ? `<div class="alert">${esc(t)}</div>` : ""; };
-  $("pvS1").oninput = score; $("pvS2").oninput = score; score();
+  V.querySelectorAll("[data-sc]").forEach(i=>i.oninput=()=>{ const mm = pvM(); (mm.score || (mm.score = {}))[i.dataset.sc] = i.dataset.sc === "w" ? i.value : (i.value = i.value.replace(/[^0-9]/g,"")); pvSave(); score(); }); score();
+  $("pvSaveB").onclick = pvSaveNow; $("pvSaveB2").onclick = pvSaveNow; $("pvToRev").onclick = () => { pv.view = "rev"; pvLocal(); viewPV(); }; pvSyncShow();
   /* ghi chú */
   const curSec = s ? s.id : (L[L.length-1] || {}).id || "";
   const addNote = k => { const t = $("pvIn").value.trim(); if (!t) { $("pvIn").focus(); return; }
