@@ -634,6 +634,13 @@ async function pvSaveNow(){
   clearTimeout(pvFlushT); pv.dirty[pvKey()] = true; pvSyncMsg = ""; pvSyncShow(); await pvFlush();
   toast(pv.dirty[pvKey()] ? "Chưa lưu được, máy này vẫn giữ bản ghi" : `Đã lưu ghi chép của ${pv.code}`);
 }
+/* Mở thông tin mã hóa (tab Tuyển mẫu) của người có mã đang nhập */
+function pvPerson(code){ return S.data.participants.find(p=>p.study==="NC1" && [p.label, p.code].some(x=>String(x||"").toUpperCase()===code)); }
+function pvInfo(){
+  if (!pv.code) { toast("Nhập mã phỏng vấn (ví dụ P01) trước"); $("pvCode").focus(); return; }
+  const p = pvPerson(pv.code); if (p) return editSample(p);
+  toast(`Mã ${pv.code} chưa có trong danh sách, tạo mới tại đây`); addPerson("NC1"); const al = $("al"); if (al) al.value = pv.code;
+}
 function pvHas(m){ return !!m && !!((m.notes||[]).length || (m.general||"").trim() || Object.values(m.done||{}).some(Boolean) || Object.values(m.probe||{}).some(o=>Object.values(o||{}).some(Boolean)) || Object.values(m.score||{}).some(Boolean)); }
 async function pvFlush(){
   if (S.demo || !S.sb || !S.data) return;
@@ -687,11 +694,12 @@ function pvBlock(title, items, cls){
 }
 function pvText(){
   const m = pvM(), sname = PV_DATA[pv.sess].name, sec = id => { const s = PV_DATA[pv.sess].sections.find(x=>x.id===id); return s ? `${s.id} ${s.t}` : id; };
-  const ask = m.notes.filter(n=>n.k==="ask"), tr = m.notes.filter(n=>n.k==="tr");
+  const key = m.notes.filter(n=>n.k==="key"), ask = m.notes.filter(n=>n.k==="ask"), tr = m.notes.filter(n=>n.k==="tr");
   const line = n => `[${n.at}] (${sec(n.sec)}) ${n.text}`;
   const sc = m.score || {};
   return [`Mã phỏng vấn: ${pv.code || "(chưa nhập)"}`, `${sname}`, `Xuất lúc: ${new Date().toLocaleString("vi-VN")}`, "",
     `Điểm khó chịu 0–10: đầu ${sc.a||"chưa ghi"}, giữa ${sc.b||"chưa ghi"}, cuối ${sc.c||"chưa ghi"}`, `Cảm xúc khác, lời của họ: ${sc.w||"(không có)"}`, "",
+    "ĐIỂM KHAI THÁC", ...(key.length ? key.map(line) : ["(không có)"]), "",
     "CẦN HỎI LẠI / LÀM RÕ", ...(ask.length ? ask.map(n=>(n.ok?"[đã hỏi] ":"[chưa hỏi] ") + line(n)) : ["(không có)"]), "",
     "GHI CHÚ ĐỂ GỠ BĂNG", ...(tr.length ? tr.map(line) : ["(không có)"]), "",
     "GHI CHÚ CHUNG", m.general || "(không có)", "",
@@ -726,7 +734,7 @@ function pvNotesHTML(){
   if (pv.sess === "L2" && pv.code) {
     const m1 = pv.m["L1|" + pv.code];
     if (m1 && (m1.notes.length || m1.general)) prev = `<details class="ref" style="margin-top:10px"><summary>Ghi chú lần 1 của ${esc(pv.code)}</summary>
-      ${m1.notes.map(n=>`<div class="note"><div class="tx">${n.k==="ask"?(n.ok?"Đã hỏi: ":"Chưa hỏi: "):"Gỡ băng: "}${esc(n.text)}<div class="meta">${esc(n.at)} · ${esc(n.sec)}</div></div></div>`).join("")}
+      ${m1.notes.map(n=>`<div class="note"><div class="tx">${n.k==="ask"?(n.ok?"Đã hỏi: ":"Chưa hỏi: "):n.k==="key"?"Điểm khai thác: ":"Gỡ băng: "}${esc(n.text)}<div class="meta">${esc(n.at)} · ${esc(n.sec)}</div></div></div>`).join("")}
       ${m1.general?`<div class="small" style="white-space:pre-wrap;margin-top:6px">${esc(m1.general)}</div>`:""}</details>`;
   }
   return `<div class="card notes"><h2>Ghi chú ${pv.code?esc(pv.code):""}</h2>
@@ -735,8 +743,10 @@ function pvNotesHTML(){
       <div class="r3">${[["a","Đầu buổi"],["b","Giữa buổi"],["c","Cuối buổi"]].map(([k,l])=>`<label>${l}<input data-sc="${k}" inputmode="numeric" maxlength="2" value="${esc((m.score||{})[k]||"")}"></label>`).join("")}</div>
       <label class="small" style="display:block;margin-top:6px">Cảm xúc khác, ghi đúng lời họ<input class="wf" data-sc="w" placeholder='vd: "thoải mái, nhưng buồn"' value="${esc((m.score||{}).w||"")}"></label><div id="pvSA"></div></div>
     <textarea id="pvIn" placeholder="Từ muốn hỏi lại, chi tiết cần nhớ khi gỡ băng..."></textarea>
-    <div class="nb"><button class="btn sm" id="pvAsk">+ Cần hỏi lại</button><button class="btn sec sm" id="pvTr">+ Ghi để gỡ băng</button></div>
+    <div class="nb"><button class="btn sm" id="pvAsk">+ Cần hỏi lại</button><button class="btn sec sm" id="pvTr">+ Ghi để gỡ băng</button><button class="btn sec sm" id="pvKeyB" title="Chỗ có thể đào sâu, hoặc lời nói gây ấn tượng">+ Điểm khai thác</button></div>
+    <div class="small muted">Điểm khai thác: chỗ có thể đào sâu, hoặc lời nói gây ấn tượng. Ghi đúng chữ của họ.</div>
     <div class="small muted">Mỗi ghi chú tự kèm mốc giờ và phần đang hỏi. Bấm "Bắt đầu tính giờ" lúc bật ghi âm để mốc giờ khớp băng.</div>
+    ${grp("key","Điểm khai thác")}
     ${grp("ask","Cần hỏi lại / làm rõ")}
     ${grp("tr","Ghi chú để gỡ băng")}
     <div class="group">Ghi chú chung của buổi</div>
@@ -753,12 +763,12 @@ function pvNotesHTML(){
 function viewPVRev(){
   const all = Object.keys(pv.m).filter(k=>!k.endsWith("|-") && pvHas(pv.m[k])).sort((a,b)=>{ const [x,c]=a.split("|"),[y,d]=b.split("|"); return c.localeCompare(d, "vi", {numeric:true}) || x.localeCompare(y); });
   pv.rev = pv.rev || {}; const R = pv.rev; R.off = R.off || {}; R.k = R.k || "all";
-  const on = all.filter(k=>!R.off[k]), nm = k => { const [x,c] = k.split("|"); return `${c} · lần ${x==="L1"?1:2}`; };
+  const on = all.filter(k=>!R.off[k]), nm = k => { const [x,c] = k.split("|"); return `${c} · lần ${x==="L1"?1:2}${(pvPerson(c)||{}).is_test?" (thử)":""}`; };
   const T = {}; ["L1","L2"].forEach(x=>PV_DATA[x].sections.forEach(q=>T[q.id]=q.t));
   const secs = ["L1","L2"].filter(x=>on.some(k=>k.startsWith(x))).flatMap(x=>PV_DATA[x].sections.map(q=>[x,q.id]));
   const none = `<span class="small muted">chưa ghi</span>`, ok = n => R.k==="all" || n.k===R.k;
   const row = (h, f) => `<tr><th class="h">${h}</th>${on.map(k=>`<td>${f(pv.m[k], k)}</td>`).join("")}</tr>`;
-  const note = n => `<p class="n">${esc(n.text)}<br><span class="m">${esc(n.at)} · ${n.k==="ask"?(n.ok?"cần hỏi lại, đã hỏi":"cần hỏi lại, chưa hỏi"):"để gỡ băng"}</span></p>`;
+  const note = n => `<p class="n">${esc(n.text)}<br><span class="m">${esc(n.at)} · ${n.k==="ask"?(n.ok?"cần hỏi lại, đã hỏi":"cần hỏi lại, chưa hỏi"):n.k==="key"?"<b>điểm khai thác</b>":"để gỡ băng"}</span></p>`;
   const body = on.length ? `<div class="wrap"><table><thead><tr><th class="h">Phần</th>${on.map(k=>`<th>${esc(nm(k))} <button class="btn sec sm" data-ropen="${esc(k)}">Mở để sửa</button></th>`).join("")}</tr></thead><tbody>
     ${row("Điểm khó chịu", m=>{ const c = m.score || {}; return (c.a||c.b||c.c) ? `Đầu ${esc(c.a||"?")} · giữa ${esc(c.b||"?")} · cuối ${esc(c.c||"?")}` : none; })}
     ${row("Cảm xúc khác, lời của họ", m=>(m.score||{}).w ? esc(m.score.w) : none)}
@@ -768,7 +778,7 @@ function viewPVRev(){
   </tbody></table></div>` : `<p class="muted">${all.length ? "Chọn ít nhất một buổi ở trên." : "Chưa có ghi chép nào được lưu theo mã."}</p>`;
   $("view").innerHTML = `<div class="card rev" id="pvRev"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Xem lại ghi chép phỏng vấn</h2><button class="btn sec sm" id="revBack">← Về nhắc phỏng vấn</button></div>
     <div class="chips">${all.map(k=>`<label class="${R.off[k]?"":"on"}"><input type="checkbox" data-rk="${esc(k)}" ${R.off[k]?"":"checked"}> ${esc(nm(k))}</label>`).join("")}</div>
-    <label class="small">Loại ghi chú <select id="revK">${[["all","Tất cả"],["ask","Cần hỏi lại"],["tr","Để gỡ băng"]].map(([v,l])=>`<option value="${v}" ${R.k===v?"selected":""}>${l}</option>`).join("")}</select></label>
+    <label class="small">Loại ghi chú <select id="revK">${[["all","Tất cả"],["key","Điểm khai thác"],["ask","Cần hỏi lại"],["tr","Để gỡ băng"]].map(([v,l])=>`<option value="${v}" ${R.k===v?"selected":""}>${l}</option>`).join("")}</select></label>
     <div style="margin-top:10px">${body}</div></div>`;
   const V = $("view");
   $("revBack").onclick = () => { pv.view = ""; pvLocal(); viewPV(); };
@@ -827,6 +837,7 @@ function viewPV(){
       <button class="btn sec sm" id="pvClk">${m.t0?"Dừng tính giờ":"Bắt đầu tính giờ"}</button>
       <button class="btn sec sm" id="pvReset">Xóa dấu tích</button>
       <button class="btn sm" id="pvSaveB">Lưu</button><span id="pvSync2" class="savebar"></span>
+      <button class="btn sec sm" id="pvInfo">Thông tin người này</button>
       <button class="btn sec sm" id="pvToRev">Xem lại ghi chép</button>
     </div>
     <div class="lay">
@@ -865,12 +876,12 @@ function viewPV(){
     if (!t && !isNaN(a) && a >= 7) t = "Điểm đầu buổi từ 7 trở lên: cân nhắc tạm dừng và ổn định trước khi bắt đầu.";
     $("pvSA").innerHTML = t ? `<div class="alert">${esc(t)}</div>` : ""; };
   V.querySelectorAll("[data-sc]").forEach(i=>i.oninput=()=>{ const mm = pvM(); (mm.score || (mm.score = {}))[i.dataset.sc] = i.dataset.sc === "w" ? i.value : (i.value = i.value.replace(/[^0-9]/g,"")); pvSave(); score(); }); score();
-  $("pvSaveB").onclick = pvSaveNow; $("pvSaveB2").onclick = pvSaveNow; $("pvToRev").onclick = () => { pv.view = "rev"; pvLocal(); viewPV(); }; pvSyncShow();
+  $("pvInfo").onclick = pvInfo; $("pvSaveB").onclick = pvSaveNow; $("pvSaveB2").onclick = pvSaveNow; $("pvToRev").onclick = () => { pv.view = "rev"; pvLocal(); viewPV(); }; pvSyncShow();
   /* ghi chú */
   const curSec = s ? s.id : (L[L.length-1] || {}).id || "";
   const addNote = k => { const t = $("pvIn").value.trim(); if (!t) { $("pvIn").focus(); return; }
     pvM().notes.push({k, text:t, at:pvStamp(), sec:curSec, ok:false}); pvSave(); viewPV(); setTimeout(()=>$("pvIn") && $("pvIn").focus(), 0); };
-  $("pvAsk").onclick = () => addNote("ask"); $("pvTr").onclick = () => addNote("tr");
+  $("pvAsk").onclick = () => addNote("ask"); $("pvTr").onclick = () => addNote("tr"); $("pvKeyB").onclick = () => addNote("key");
   $("pvIn").onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addNote("tr"); } };
   V.querySelectorAll("[data-nok]").forEach(cb=>cb.onchange=()=>{ pvM().notes[+cb.dataset.nok].ok = cb.checked; pvSave(); viewPV(); });
   V.querySelectorAll("[data-ndel]").forEach(b=>b.onclick=()=>{ pvM().notes.splice(+b.dataset.ndel, 1); pvSave(); viewPV(); });
