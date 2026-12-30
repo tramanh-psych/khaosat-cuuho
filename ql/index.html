@@ -850,11 +850,12 @@ function viewPV(){
       <div class="seg">${["L1","L2"].map(k=>`<button data-pvs="${k}" class="${pv.sess===k?"on":""}">${k==="L1"?"Lần 1":"Lần 2"}</button>`).join("")}</div>
       <input id="pvCode" list="pvCodes" placeholder="Mã PV (vd P01)" size="10" maxlength="20" value="${esc(pv.code)}">
       <datalist id="pvCodes">${codes.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+      <button class="btn sm" id="pvNew" title="Lưu buổi đang mở rồi mở trang trống cho người tiếp theo">+ Buổi mới</button>
       <label class="small row" style="gap:4px"><input type="checkbox" id="pvPri" ${pv.onlyPri?"checked":""}> Chỉ câu ưu tiên</label>
       <span class="small">${n}/${L.length} phần</span><div class="prog"><i style="width:${L.length?100*n/L.length:0}%"></i></div>
       <span class="timer" id="pvClock">${m.t0?pvFmt(Date.now()-m.t0):"00:00"}</span>
       <button class="btn sec sm" id="pvClk">${m.t0?"Dừng tính giờ":"Bắt đầu tính giờ"}</button>
-      <button class="btn sec sm" id="pvReset">Xóa dấu tích</button>
+      <button class="btn sec sm" id="pvReset" title="Chỉ xóa dấu tích của buổi đang mở, không mở buổi mới">Xóa dấu tích</button>
       <button class="btn sm" id="pvSaveB">Lưu</button><span id="pvSync2" class="savebar"></span>
       <button class="btn sec sm" id="pvInfo">Thông tin người này</button>
       <button class="btn sec sm" id="pvToRev">Xem lại ghi chép</button>
@@ -880,7 +881,12 @@ function viewPV(){
     go(); if (had && pv.code) confirmBox(`Có ghi chép đã ghi trước khi nhập mã. Chuyển sang <b>${esc(pv.code)}</b> (${esc(PV_DATA[pv.sess].name)})?`, "Chuyển sang mã này", ()=>{ pv.m[pvKey()] = pvMerge(pv.m[old], pv.m[pvKey()]); delete pv.m[old]; pvSave(); go(); }); };
   $("pvPri").onchange = e => { pv.onlyPri = e.target.checked; pv.cur = 0; go(); };
   $("pvClk").onclick = () => { const mm = pvM(); mm.t0 = mm.t0 ? null : Date.now(); pvSave(); go(); };
-  $("pvReset").onclick = () => confirmBox(`Xóa dấu tích và giờ của ${pv.code||"buổi chưa có mã"} (${PV_DATA[pv.sess].name})? Ghi chú vẫn giữ.`, "Xóa dấu tích", ()=>{ const mm = pvM(); mm.done = {}; mm.skip = {}; mm.probe = {}; mm.t0 = null; pv.cur = 0; pvSave(); go(); });
+  $("pvCode").onfocus = e => e.target.select();
+  $("pvNew").onclick = async () => { const old = pv.code;
+    if (old && pv.dirty[pvKey()]) await pvFlush();
+    pv.code = ""; pv.sess = "L1"; pv.cur = 0; go(); $("pvCode").focus();
+    toast(old ? `Ghi chép ${old} vẫn được giữ. Nhập mã người tiếp theo` : "Nhập mã người tiếp theo"); };
+  $("pvReset").onclick = () => confirmBox(`Xóa dấu tích và giờ của ${pv.code||"buổi chưa có mã"} (${PV_DATA[pv.sess].name})? Ghi chú vẫn giữ. Dấu tích đã xóa không lấy lại được. Nếu muốn phỏng vấn người khác, bấm "+ Buổi mới".`, "Xóa dấu tích", ()=>{ const mm = pvM(); mm.done = {}; mm.skip = {}; mm.probe = {}; mm.t0 = null; pv.cur = 0; pvSave(); go(); });
   V.querySelectorAll("[data-pvi]").forEach(b=>b.onclick=()=>{ pv.cur = +b.dataset.pvi; go(); });
   if ($("pvBack")) $("pvBack").onclick = () => { pv.cur = L.length - 1; go(); };
   if (s) {
