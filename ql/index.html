@@ -660,6 +660,11 @@ function pvInfo(){
   const p = pvPerson(pv.code); if (p) return editSample(p);
   toast(`Mã ${pv.code} chưa có trong danh sách, tạo mới tại đây`); addPerson("NC1"); const al = $("al"); if (al) al.value = pv.code;
 }
+async function pvNewSess(){
+  const old = pv.code; if (old && pv.dirty[pvKey()]) await pvFlush();
+  pv.code = ""; pv.sess = "L1"; pv.cur = 0; pv.view = ""; pvSecStart = Date.now(); pvLocal(); viewPV(); $("pvCode").focus();
+  toast(old ? `Ghi chép ${old} vẫn được giữ. Nhập mã người tiếp theo` : "Nhập mã người tiếp theo");
+}
 function pvHas(m){ return !!m && !!((m.notes||[]).length || (m.general||"").trim() || Object.values(m.done||{}).some(Boolean) || Object.values(m.probe||{}).some(o=>Object.values(o||{}).some(Boolean)) || Object.values(m.score||{}).some(Boolean)); }
 async function pvFlush(){
   if (S.demo || !S.sb || !S.data) return;
@@ -795,11 +800,12 @@ function viewPVRev(){
       return (L.map(note).join("") || `<span class="small muted">không có ghi chú</span>`) + `<div class="small muted">${m.done&&m.done[id]?"✓ đã hỏi xong":m.skip&&m.skip[id]?"bỏ qua":"chưa đánh dấu xong"}${c?`, ${c} câu gợi mở đã hỏi`:""}</div>`; })).join("")}
     ${row("Ghi chú chung", m=>(m.general||"").trim() ? `<div class="n">${esc(m.general)}</div>` : none)}
   </tbody></table></div>` : `<p class="muted">${all.length ? "Chọn ít nhất một buổi ở trên." : "Chưa có ghi chép nào được lưu theo mã."}</p>`;
-  $("view").innerHTML = `<div class="card rev" id="pvRev"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Xem lại ghi chép phỏng vấn</h2><button class="btn sec sm" id="revBack">← Về nhắc phỏng vấn</button></div>
+  $("view").innerHTML = `<div class="card rev" id="pvRev"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Xem lại ghi chép phỏng vấn</h2><span class="row"><button class="btn sm" id="pvNew">+ Buổi mới</button><button class="btn sec sm" id="revBack">← Về nhắc phỏng vấn</button></span></div>
     <div class="chips">${all.map(k=>`<label class="${R.off[k]?"":"on"}"><input type="checkbox" data-rk="${esc(k)}" ${R.off[k]?"":"checked"}> ${esc(nm(k))}</label>`).join("")}</div>
     <label class="small">Loại ghi chú <select id="revK">${[["all","Tất cả"],["key","Điểm khai thác"],["ask","Cần hỏi lại"],["tr","Để gỡ băng"]].map(([v,l])=>`<option value="${v}" ${R.k===v?"selected":""}>${l}</option>`).join("")}</select></label>
     <div style="margin-top:10px">${body}</div></div>`;
   const V = $("view");
+  $("pvNew").onclick = pvNewSess;
   $("revBack").onclick = () => { pv.view = ""; pvLocal(); viewPV(); };
   $("revK").onchange = e => { R.k = e.target.value; pvLocal(); viewPV(); };
   V.querySelectorAll("[data-rk]").forEach(c=>c.onchange=()=>{ if (c.checked) delete R.off[c.dataset.rk]; else R.off[c.dataset.rk] = true; pvLocal(); viewPV(); });
@@ -869,7 +875,7 @@ function viewPV(){
         <details class="ref"><summary>Từ ngữ cần tránh (đầy đủ)</summary>${tbl(["Nhóm","Tránh nói","Vì sao","Nói thay bằng"], PV_WORDS.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
         <details class="ref"><summary>Không nên nói, ví dụ thay câu</summary>${tbl(["Câu không nên","Thay bằng"], PV_AVOID.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
         <details class="ref"><summary>Tình huống khó và an toàn</summary><p class="small muted">An toàn của người tham gia đứng trước dữ liệu. Phân vân giữa hỏi tiếp và dừng lại thì dừng lại.</p>${tbl(["Tình huống","Phản hồi"], PV_HARD.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
-        <p class="small muted">Theo "Hướng dẫn phỏng vấn IPA chi tiết: Nghiên cứu 1" (4/12/2026), cập nhật 17/12, 19/12, 21/12 và 30/12/2026 (lời nói dễ hiểu, câu \"về đến nhà\", câu \"tự mình ngồi nghĩ lại\", 5F dự phòng ưu tiên, thứ tự cắt); thêm từ ngữ cần tránh và kịch bản mở rộng. Phím tắt khi không gõ chữ: ← câu trước, → câu tiếp.</p>
+        <p class="small muted">Theo "Hướng dẫn phỏng vấn IPA chi tiết: Nghiên cứu 1" (4/12/2026), cập nhật 17/12, 19/12, 21/12 và 30/12/2026 (lời nói dễ hiểu, câu \"về đến nhà\", câu \"tự mình ngồi nghĩ lại\", 5F dự phòng ưu tiên, thứ tự cắt); thêm từ ngữ cần tránh và kịch bản mở rộng. Phím tắt khi không gõ chữ: ← câu trước, → câu tiếp. Bản trang: ${BUILD}.</p>
       </div>
       ${pvNotesHTML()}
     </div></div>`;
@@ -882,10 +888,7 @@ function viewPV(){
   $("pvPri").onchange = e => { pv.onlyPri = e.target.checked; pv.cur = 0; go(); };
   $("pvClk").onclick = () => { const mm = pvM(); mm.t0 = mm.t0 ? null : Date.now(); pvSave(); go(); };
   $("pvCode").onfocus = e => e.target.select();
-  $("pvNew").onclick = async () => { const old = pv.code;
-    if (old && pv.dirty[pvKey()]) await pvFlush();
-    pv.code = ""; pv.sess = "L1"; pv.cur = 0; go(); $("pvCode").focus();
-    toast(old ? `Ghi chép ${old} vẫn được giữ. Nhập mã người tiếp theo` : "Nhập mã người tiếp theo"); };
+  $("pvNew").onclick = pvNewSess;
   $("pvReset").onclick = () => confirmBox(`Xóa dấu tích và giờ của ${pv.code||"buổi chưa có mã"} (${PV_DATA[pv.sess].name})? Ghi chú vẫn giữ. Dấu tích đã xóa không lấy lại được. Nếu muốn phỏng vấn người khác, bấm "+ Buổi mới".`, "Xóa dấu tích", ()=>{ const mm = pvM(); mm.done = {}; mm.skip = {}; mm.probe = {}; mm.t0 = null; pv.cur = 0; pvSave(); go(); });
   V.querySelectorAll("[data-pvi]").forEach(b=>b.onclick=()=>{ pv.cur = +b.dataset.pvi; go(); });
   if ($("pvBack")) $("pvBack").onclick = () => { pv.cur = L.length - 1; go(); };
@@ -1825,6 +1828,25 @@ function openFeed(){
       bg.querySelector("#ms").onclick = ()=>{ markSeen(); bg.remove(); render(); };
     });
 }
+
+/* Kiểm tra bản mới: trình duyệt hay giữ bản cũ của trang tới 10 phút, có khi lâu hơn.
+   Mỗi lần sửa trang, đổi số BUILD. */
+const BUILD = "2026-12-30.2";
+(function checkBuild(){
+  const run = async () => {
+    if (!location.protocol.startsWith("http") || document.getElementById("newver")) return;
+    try {
+      const t = await (await fetch(location.pathname + "?t=" + Date.now(), {cache:"no-store"})).text();
+      const m = t.match(/const BUILD = "([^"]+)"/); if (!m || m[1] === BUILD) return;
+      const b = document.createElement("div"); b.id = "newver"; b.className = "banner"; b.style.cssText = "position:sticky;top:0;z-index:15;margin:0;border-radius:0;text-align:center";
+      b.innerHTML = `Trang quản lý có bản mới. <button class="btn sm" id="newverB">Tải bản mới</button> <span class="small">Ghi chép đang có được lưu trước khi tải.</span>`;
+      document.body.prepend(b);
+      document.getElementById("newverB").onclick = async () => { try { pvLocal(); await pvFlush(); } catch(e){} location.replace(location.pathname + "?v=" + encodeURIComponent(m[1])); };
+    } catch(e){}
+  };
+  setTimeout(run, 1500); setInterval(run, 5*60*1000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") run(); });
+})();
 
 /* Tự đăng xuất sau 30 phút không thao tác */
 (function idleLogout(){
