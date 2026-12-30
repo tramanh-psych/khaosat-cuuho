@@ -525,6 +525,7 @@ const PV_SCRIPT={
  ["Mở đầu câu chuyện","Lúc nhận tin hôm đó, anh/chị đang ở đâu, làm gì ạ?"],
  ["Đi tiếp theo thời gian","Rồi sau đó thì sao ạ? · Anh/chị kể chậm đoạn đó cho em nghe được không ạ?"],
  ["Họ chỉ kể việc, chưa nói về mình","Lúc đó, anh/chị thấy thế nào ạ?"],
+ ["Họ chỉ nói \"bình thường\"","Hôm đó về đến nhà, việc đầu tiên anh/chị làm là gì ạ? (Xem khung \"Họ không tả được, chỉ nói 'bình thường'\" bên dưới.)"],
  ["Xuống cơ thể","Lúc đó trong người anh/chị thấy thế nào ạ? Anh/chị thấy ở chỗ nào ạ?"],
  ["Xuống ý nghĩa","Lúc đó, anh/chị trải qua chuyện ấy như thế nào ạ? · Điều gì ở lần đó làm anh/chị vẫn còn nghĩ đến ạ?"],
  ["Họ dùng hình ảnh, so sánh","\"[hình ảnh của họ]\", anh/chị tả thêm cho em được không ạ?"],
@@ -546,6 +547,7 @@ const PV_SCRIPT={
  ["Hỏi về đồng đội","Anh em trong đội lúc đó thế nào ạ?"],
  ["Họ kể được cảm ơn","Lúc đó, anh/chị thấy thế nào ạ?"]],
 "5G":[["Họ nói \"không quay lại đâu\"","Dạ. Có lúc nào anh/chị chợt nhớ tới không ạ? Nếu vẫn không thì nhận câu trả lời và đi tiếp."],
+ ["Họ chỉ nói \"bình thường\"","Có hôm nào không bình thường không ạ? Hôm đó khác thế nào ạ? (Xem khung \"Họ không tả được, chỉ nói 'bình thường'\" bên dưới.)"],
  ["Xin một lần cụ thể","Lần gần đây nhất chuyện cũ quay lại là khi nào ạ? Anh/chị kể em nghe lần đó ạ."],
  ["Nó đến như thế nào","Lúc nó quay lại, anh/chị đang làm gì ạ? Nó đến như thế nào, anh/chị tả cho em được không ạ?"],
  ["Họ nói \"kệ thôi\", \"cho qua\"","\"[Chữ của họ]\" là thế nào ạ? Anh/chị kể một lần như vậy được không ạ?"],
@@ -558,7 +560,7 @@ const PV_SCRIPT={
  ["Cảm ơn","Em cảm ơn anh/chị. Hôm nay anh/chị kể cho em nhiều chuyện không dễ kể."]],
 "6A":[["Họ hỏi về lần trước","Dạ, hôm nay em muốn nghe anh/chị thấy thế nào ở thời điểm bây giờ ạ."],
  ["Lần vớt gần nhất chưa được 1 tháng","Dạ mình hẹn lại sau vài tuần nữa được không ạ?"]],
-"6B":[["Họ nói \"vẫn bình thường\"","\"Bình thường\" là thế nào ạ?"],
+"6B":[["Họ nói \"vẫn bình thường\"","\"Bình thường\" là thế nào ạ? Có hôm nào không bình thường không ạ? Hôm đó khác thế nào ạ?"],
  ["Ngoài công việc","Ngoài công việc, mấy tháng qua với anh/chị thế nào ạ?"]],
 "6B2":[["Họ nói \"không có lần nào\"","Dạ không có cũng được ạ. Anh/chị kể em nghe một lần đi gần đây được không ạ?"],
  ["Hỏi lần khác lạ","Trong thời gian đó, có lần nào khác với những lần trước không ạ?"]],
@@ -578,6 +580,23 @@ const PV_SCRIPT={
  ["Hôm đi về","Hôm đi cứu hộ về, ở nhà thế nào ạ?"]],
 "6H":[["Họ sửa một sự việc","Dạ em ghi lại ạ. Đúng ra là thế nào ạ?"],
  ["Họ hỏi em kết luận gì","Dạ em đang phân tích. Nếu anh/chị muốn, khi có bản tóm tắt em gửi anh/chị ạ."]]};
+/* Khi họ không tả được, chỉ nói "bình thường" (thêm 30/12/2026). Thử PV_STUCK theo thứ tự; PV_HINT chỉ dùng khi vẫn không được. */
+const PV_STUCK=[["1. Hỏi việc, đừng hỏi cảm giác","Hôm đó về đến nhà, việc đầu tiên anh/chị làm là gì ạ? Tối đó thì sao ạ?"],
+["2. Hỏi so sánh (thường dễ trả lời nhất)","Có hôm nào về mà không bình thường không ạ? Hôm đó khác thế nào ạ?"],
+["3. Hỏi qua mắt người khác","Hôm đó người nhà nhìn anh/chị thì thấy thế nào ạ?"],
+["4. Hỏi cơ thể","Tối đó anh/chị ăn, ngủ thế nào ạ?"]];
+const PV_HINT=[["Khi chuyện cũ quay lại","Mỗi người mỗi khác ạ. Có người nhớ một chút rồi thôi, có người nghĩ tiếp một lúc, có người chẳng mấy khi nhớ. Anh/chị thì thế nào, hay là khác hẳn ạ?"],
+["Trong người lúc đó","Có người thấy mệt, có người thấy nhẹ người, có người không thấy gì khác. Anh/chị thì sao ạ, hay là kiểu khác ạ?"]];
+const PV_HINT_RULE=["Chỉ dùng khi đã thử 4 cách trên; mỗi buổi không quá một hai lần; không dùng ở câu chính 5C.","Họ chọn xong, luôn hỏi tiếp: \"Anh/chị kể một lần như vậy được không ạ?\" Họ chỉ nói \"ừ, giống thế\" thì ghi lại rồi đi tiếp.","Không gợi ý chỉ có hướng xấu (\"buồn hay thấy có lỗi ạ?\"); không dùng chữ luẩn quẩn, ám ảnh, tự trách.","Bấm \"Vừa gợi ý câu này\" để ghi mốc giờ. Khi gỡ băng, đánh dấu [PV gợi ý] ở dòng đó. Chữ họ chọn từ gợi ý không đưa vào danh sách từ ngữ cho hội đồng dịch, không làm bằng chứng chính cho PET.","Vẫn không tả được thì thôi, không ép. Chữ \"bình thường\" cũng là dữ liệu: ghi họ nói ở đoạn nào, giọng ra sao."];
+function pvStuckHTML(){
+  const row = (w,l,x) => `<div class="r"><div class="w">${esc(w)}</div><div class="l">${esc(l)}${x||""}</div></div>`;
+  return `<details class="ref" id="pvStuck" ${pv.open && pv.open.stuck ? "open" : ""}><summary>Họ không tả được, chỉ nói "bình thường"</summary>
+    <p class="small muted">Hỏi "Bình thường là thế nào ạ?" tối đa hai lần. Không được thì đổi cách hỏi, thử lần lượt:</p>
+    <div class="scr">${PV_STUCK.map(x=>row(x[0],x[1])).join("")}</div>
+    <p class="small" style="margin:10px 0 4px"><b>Vẫn không được mới gợi ý, theo mẫu "có người… có người…":</b></p>
+    <div class="scr">${PV_HINT.map((x,i)=>row(x[0],x[1],`<div style="margin-top:6px"><button class="btn sec sm" data-hint="${i}">Vừa gợi ý câu này</button></div>`)).join("")}</div>
+    <ul class="plain small" style="margin-top:8px">${PV_HINT_RULE.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`;
+}
 const PV_RESP=[["Mời kể tiếp","Câu mở ngắn, không gợi nội dung","\"Rồi sao nữa ạ?\" · \"Anh/chị kể tiếp đi ạ.\""],
 ["Đi xuống tầng ý nghĩa","Hỏi \"là thế nào\" về chính chữ của họ","\"'Nặng lòng' là thế nào ạ?\" · \"Lúc đó anh/chị thấy thế nào ạ?\""],
 ["Đào vào hình ảnh, ẩn dụ","Hỏi tả thêm hình ảnh đó","\"'Như cục đá trong ngực', cục đá đó thế nào ạ?\""],
@@ -604,7 +623,7 @@ const PV_HARD=[["Khóc, giọng nghẹn","Im lặng vài giây, đưa khăn gi�
 ["Nhắc đến ý nghĩ không muốn sống","Dừng ghi âm, dùng phiếu 5B, hỏi thẳng và bình tĩnh. Báo bác sĩ hợp tác trong ngày. Không tiếp tục phỏng vấn buổi đó."],
 ["Hỏi ngược: \"Em thấy anh có lỗi không?\"","\"Em không ở đây để đánh giá ạ. Em muốn hiểu anh/chị thấy thế nào.\" Rồi: \"Khi anh/chị tự hỏi câu đó, câu trả lời của anh/chị là gì ạ?\""],
 ["Xin lời khuyên","\"Em hiểu anh/chị đang muốn tìm cách nhẹ lòng hơn. Hôm nay em chỉ hỏi để hiểu thôi ạ; cuối buổi em gửi anh/chị thông tin những nơi có thể giúp.\" Cuối buổi đưa 5D."],
-["Trả lời rất ngắn, \"cũng bình thường thôi\"","\"Bình thường là thế nào ạ?\" · xin một lần cụ thể · chi tiết giác quan (\"Hôm đó trời thế nào ạ?\"). Không ép."],
+["Trả lời rất ngắn, \"cũng bình thường thôi\"","\"Bình thường là thế nào ạ?\" · xin một lần cụ thể · chi tiết giác quan (\"Hôm đó trời thế nào ạ?\"). Hỏi hai lần vẫn không tả được: xem khung \"Họ không tả được, chỉ nói 'bình thường'\" bên dưới. Không ép."],
 ["Nói chung chung (\"cứu hộ thì ai cũng thế\")","\"Còn với anh/chị thì sao ạ?\" · \"Anh/chị nhớ một lần cụ thể không ạ?\""],
 ["Lan man kéo dài","Đợi hết ý, nghe 2–3 phút, rồi: \"Lúc nãy anh/chị có nói '…', em muốn quay lại chỗ đó ạ.\""],
 ["Kể chi tiết thi thể rất ghê rợn","Nghe bình tĩnh, không hỏi thêm chi tiết hình ảnh. \"Thấy cảnh đó, trong anh/chị lúc ấy thế nào ạ?\""],
@@ -843,12 +862,13 @@ function viewPV(){
     <div class="lay">
       <nav class="steps">${L.map((x,i)=>`<div class="st ${i===pv.cur?"cur":""} ${m.done[x.id]?"done":""} ${m.skip[x.id]?"skip":""} ${x.pri?"":"opt"}" data-pvi="${i}"><span class="dot">${m.done[x.id]?"✓":m.skip[x.id]?"–":""}</span><span class="lbl">${esc(x.id)} · ${esc(x.t)}</span></div>`).join("")}</nav>
       <div>${card}
+        ${pvStuckHTML()}
         <details class="ref" ${pv.sess==="L1"?"open":""}><summary>Thứ tự cắt khi gần 90 phút (lần 1)</summary>${PV_CUT.map(x=>`<p class="small" style="margin:4px 0">${esc(x)}</p>`).join("")}<p class="small muted">${esc(PV_EASY_RULE)}</p></details>
         <details class="ref"><summary>Cách phản hồi để đi sâu</summary>${tbl(["Mục đích","Cách làm","Ví dụ"], PV_RESP.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
         <details class="ref"><summary>Từ ngữ cần tránh (đầy đủ)</summary>${tbl(["Nhóm","Tránh nói","Vì sao","Nói thay bằng"], PV_WORDS.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
         <details class="ref"><summary>Không nên nói, ví dụ thay câu</summary>${tbl(["Câu không nên","Thay bằng"], PV_AVOID.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
         <details class="ref"><summary>Tình huống khó và an toàn</summary><p class="small muted">An toàn của người tham gia đứng trước dữ liệu. Phân vân giữa hỏi tiếp và dừng lại thì dừng lại.</p>${tbl(["Tình huống","Phản hồi"], PV_HARD.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))}</details>
-        <p class="small muted">Theo "Hướng dẫn phỏng vấn IPA chi tiết: Nghiên cứu 1" (4/12/2026), cập nhật 17/12, 19/12 và 21/12/2026 (lời nói dễ hiểu, câu \"về đến nhà\", câu \"tự mình ngồi nghĩ lại\", 5F dự phòng ưu tiên, thứ tự cắt); thêm từ ngữ cần tránh và kịch bản mở rộng. Phím tắt khi không gõ chữ: ← câu trước, → câu tiếp.</p>
+        <p class="small muted">Theo "Hướng dẫn phỏng vấn IPA chi tiết: Nghiên cứu 1" (4/12/2026), cập nhật 17/12, 19/12, 21/12 và 30/12/2026 (lời nói dễ hiểu, câu \"về đến nhà\", câu \"tự mình ngồi nghĩ lại\", 5F dự phòng ưu tiên, thứ tự cắt); thêm từ ngữ cần tránh và kịch bản mở rộng. Phím tắt khi không gõ chữ: ← câu trước, → câu tiếp.</p>
       </div>
       ${pvNotesHTML()}
     </div></div>`;
@@ -881,6 +901,9 @@ function viewPV(){
   const curSec = s ? s.id : (L[L.length-1] || {}).id || "";
   const addNote = k => { const t = $("pvIn").value.trim(); if (!t) { $("pvIn").focus(); return; }
     pvM().notes.push({k, text:t, at:pvStamp(), sec:curSec, ok:false}); pvSave(); viewPV(); setTimeout(()=>$("pvIn") && $("pvIn").focus(), 0); };
+  $("pvStuck").ontoggle = e => { (pv.open || (pv.open = {})).stuck = e.target.open; pvLocal(); };
+  V.querySelectorAll("[data-hint]").forEach(b=>b.onclick=()=>{ const x = PV_HINT[+b.dataset.hint], draft = $("pvIn").value;
+    pvM().notes.push({k:"tr", text:`[PV gợi ý] ${x[0]}: "có người… có người…"`, at:pvStamp(), sec:curSec, ok:false}); pvSave(); viewPV(); $("pvIn").value = draft; });
   $("pvAsk").onclick = () => addNote("ask"); $("pvTr").onclick = () => addNote("tr"); $("pvKeyB").onclick = () => addNote("key");
   $("pvIn").onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addNote("tr"); } };
   V.querySelectorAll("[data-nok]").forEach(cb=>cb.onchange=()=>{ pvM().notes[+cb.dataset.nok].ok = cb.checked; pvSave(); viewPV(); });
